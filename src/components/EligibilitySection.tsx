@@ -7,6 +7,7 @@ import {
   formatEuro,
   formatShortDuration,
 } from '../data/loanData';
+import { ScrollReveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 interface EligibilitySectionProps {
   currentAmount: number;
@@ -53,18 +54,20 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
     <section id="eligibilite" className="py-12 sm:py-16 bg-[#F7F9FB] min-h-[calc(100vh-12rem)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <div>
-          <div className="max-w-2xl mb-10">
-            <p className="text-sm font-semibold text-[#009963] mb-2">
-              Test d’éligibilité en 30 secondes
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
-              Vérifiez votre capacité de financement avant de déposer un dossier
-            </h1>
-            <p className="text-slate-600 text-base mt-3 leading-relaxed">
-              Renseignez ces trois paramètres pour connaître immédiatement votre taux
-              d’effort prévisionnel et l’enveloppe maximale accessible jusqu’à 5 000 000 €.
-            </p>
-          </div>
+          <ScrollReveal yOffset={18}>
+            <div className="max-w-2xl mb-10">
+              <p className="text-sm font-semibold text-[#009963] mb-2">
+                Test d’éligibilité en 30 secondes
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
+                Vérifiez votre capacité de financement avant de déposer un dossier
+              </h1>
+              <p className="text-slate-600 text-base mt-3 leading-relaxed">
+                Renseignez ces trois paramètres pour connaître immédiatement votre taux
+                d’effort prévisionnel et l’enveloppe maximale accessible jusqu’à 5 000 000 €.
+              </p>
+            </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* 3-Question Input Card */}
@@ -264,61 +267,64 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
 
         {/* 6 Banking Criteria Explained */}
         <div className="pt-4">
-          <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl font-extrabold text-[#0B192C]">
-              Les 6 critères étudiés par les établissements financiers
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Avant de transmettre votre dossier, CREDITPRET-COURTAGE analyse ces
-              paramètres afin de maximiser vos chances d’accord.
-            </p>
-          </div>
+          <ScrollReveal>
+            <div className="max-w-2xl mb-8">
+              <h2 className="text-2xl font-extrabold text-[#0B192C]">
+                Les 6 critères étudiés par les établissements financiers
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 mt-2">
+                Avant de transmettre votre dossier, CREDITPRET-COURTAGE analyse ces
+                paramètres afin de maximiser vos chances d’accord.
+              </p>
+            </div>
+          </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {BANKING_CRITERIA.map((item, idx) => (
-              <div
-                key={item.title}
-                className="bg-white rounded-2xl border border-slate-200 p-6"
-              >
-                <span className="font-mono text-xs font-bold text-[#009963]">
-                  0{idx + 1}.
-                </span>
-                <h3 className="text-base font-bold text-[#0B192C] mt-1">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed mt-2">
-                  {item.summary}
-                </p>
-              </div>
+              <StaggerItem key={item.title} className="h-full">
+                <div className="h-full bg-white rounded-2xl border border-slate-200 p-6">
+                  <span className="font-mono text-xs font-bold text-[#009963]">
+                    0{idx + 1}.
+                  </span>
+                  <h3 className="text-base font-bold text-[#0B192C] mt-1">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed mt-2">
+                    {item.summary}
+                  </p>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
 
         {/* French Legal Consumer Protections */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-start">
-          <Scale className="w-6 h-6 text-[#009963] shrink-0 mt-1" aria-hidden="true" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed">
-            <div>
-              <h3 className="font-bold text-[#0B192C] mb-1">
-                Crédit à la consommation (Loi Lagarde)
-              </h3>
-              <p>
-                Vous recevez une fiche d’informations précontractuelles (FIPEN) avant
-                signature et disposez d’un délai légal de rétractation de 14 jours
-                calendaires après acceptation.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-bold text-[#0B192C] mb-1">
-                Crédit immobilier (Loi Scrivener)
-              </h3>
-              <p>
-                Toute offre de prêt immobilier est accompagnée d’une fiche FISE et soumise
-                à un délai obligatoire de réflexion de 10 jours francs avant signature.
-              </p>
+        <ScrollReveal>
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-start">
+            <Scale className="w-6 h-6 text-[#009963] shrink-0 mt-1" aria-hidden="true" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed">
+              <div>
+                <h3 className="font-bold text-[#0B192C] mb-1">
+                  Crédit à la consommation (Loi Lagarde)
+                </h3>
+                <p>
+                  Vous recevez une fiche d’informations précontractuelles (FIPEN) avant
+                  signature et disposez d’un délai légal de rétractation de 14 jours
+                  calendaires après acceptation.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-bold text-[#0B192C] mb-1">
+                  Crédit immobilier (Loi Scrivener)
+                </h3>
+                <p>
+                  Toute offre de prêt immobilier est accompagnée d’une fiche FISE et soumise
+                  à un délai obligatoire de réflexion de 10 jours francs avant signature.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

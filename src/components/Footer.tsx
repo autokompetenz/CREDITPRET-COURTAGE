@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} CREDITPRET-COURTAGE. Tous droits réservés.</p>
-          <p>Vérification Infogreffe : gNlJeavQ2O · Immatriculée le 22/05/2019</p>
+          <p>850 981 929 R.C.S. Arras · Immatriculée le 22/05/2019</p>
         </div>
       </div>
     </footer>

@@ -635,8 +635,431 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'loi-3',
     category: 'Courtage & Loi',
-    question: 'Comment vérifier l’immatriculation officielle de CREDITPRET-COURTAGE ?',
+    question: 'Quelles sont les références officielles d’immatriculation de CREDITPRET-COURTAGE ?',
     answer:
-      "Vous pouvez contrôler l'extrait Kbis à jour de CREDITPRET-COURTAGE (SASU au capital de 1 000 €, siège à Vitry-en-Artois, présidée par Christian MONIEZ) directement sur Infogreffe (https://controle.infogreffe.fr/controle) grâce au code de vérification gNlJeavQ2O.",
+      "CREDITPRET-COURTAGE est une SAS à associé unique au capital de 1 000,00 €, immatriculée au Greffe du Tribunal de Commerce d'Arras sous le numéro 850 981 929 R.C.S. Arras (EUID : FR6201.850981929), domiciliée au 221 Résidence les Jardins Nobled à Vitry-en-Artois et présidée par Christian MONIEZ.",
   },
 ];
+
+export type LoanCategory = 'particulier' | 'immobilier' | 'entreprise';
+
+export interface LoanProductDetail {
+  id: string;
+  name: string;
+  category: LoanCategory;
+  categoryLabel: string;
+  amountRange: string;
+  sampleAmount: number;
+  sampleDuration: number;
+  durationRange: string;
+  rateRange: string;
+  delay: string;
+  amortizationMode: string;
+  guarantee: string;
+  legalFramework: string;
+  summary: string;
+  targetAudience: string;
+  keyPoints: string[];
+  requiredDocuments: string[];
+}
+
+export const LOAN_PRODUCTS: LoanProductDetail[] = [
+  {
+    id: 'micro-tresorerie',
+    name: 'Micro-crédit & Avance de trésorerie',
+    category: 'particulier',
+    categoryLabel: 'Particulier · Trésorerie rapide',
+    amountRange: '500 € – 3 000 €',
+    sampleAmount: 1500,
+    sampleDuration: 6,
+    durationRange: '3 à 12 mois',
+    rateRange: 'TAEG dès 6,90 %',
+    delay: 'Accord sous 24h ouvrées',
+    amortizationMode: 'Amortissable à mensualités fixes',
+    guarantee: 'Aucune caution ni hypothèque',
+    legalFramework: 'Crédit à la consommation (Loi Lagarde)',
+    summary:
+      'Solution courte durée conçue pour absorber une dépense imprévue, éviter les agios d’un découvert bancaire répété ou lisser un décalage ponctuel de trésorerie.',
+    targetAudience: 'Salariés, fonctionnaires, retraités et indépendants résidant en France.',
+    keyPoints: [
+      'Analyse automatisée via connexion Open Banking DSP2 en lecture seule',
+      'Zéro justificatif d’utilisation des fonds exigé après déblocage',
+      'Remboursement anticipé total ou partiel sans aucune pénalité',
+    ],
+    requiredDocuments: [
+      'Pièce d’identité valide (CNI ou passeport)',
+      'Connexion sécurisée au compte bancaire courant',
+      'RIB français au nom de l’emprunteur',
+    ],
+  },
+  {
+    id: 'pret-personnel',
+    name: 'Prêt personnel non affecté',
+    category: 'particulier',
+    categoryLabel: 'Particulier · Projets libres',
+    amountRange: '3 000 € – 50 000 €',
+    sampleAmount: 15000,
+    sampleDuration: 36,
+    durationRange: '12 à 84 mois',
+    rateRange: 'TAEG dès 4,95 %',
+    delay: 'Réponse de principe immédiate',
+    amortizationMode: 'Amortissable à taux fixe',
+    guarantee: 'Sans garantie réelle',
+    legalFramework: 'Code de la consommation (art. L.312-1 et s.)',
+    summary:
+      'Financement polyvalent utilisable librement sans fournir de facture d’achat : équipement du logement, mariage, études, frais médicaux ou constitution de trésorerie personnelle.',
+    targetAudience: 'Ménages disposant de revenus stables (CDI, titulaire, libéral, retraite).',
+    keyPoints: [
+      'Utilisation 100 % libre du capital versé en une seule fois sur votre compte',
+      'Mensualité constante connue dès l’origine, sans variation de taux',
+      'Choix du jour de prélèvement mensuel (1er, 5, 10, 15 ou 28)',
+    ],
+    requiredDocuments: [
+      'Justificatif d’identité et justificatif de domicile de moins de 3 mois',
+      '3 derniers bulletins de salaire ou dernier avis d’imposition',
+      '3 derniers relevés de compte bancaire',
+    ],
+  },
+  {
+    id: 'credit-auto-mobilite',
+    name: 'Crédit auto, moto & mobilité verte',
+    category: 'particulier',
+    categoryLabel: 'Particulier · Mobilité',
+    amountRange: '5 000 € – 75 000 €',
+    sampleAmount: 25000,
+    sampleDuration: 48,
+    durationRange: '12 à 84 mois',
+    rateRange: 'TAEG dès 4,40 %',
+    delay: 'Accord sous 24h à 48h',
+    amortizationMode: 'Amortissable classique ou avec apport',
+    guarantee: 'Sans nantissement de véhicule exigé en général',
+    legalFramework: 'Crédit affecté ou prêt personnel auto',
+    summary:
+      'Acquisition d’un véhicule neuf, d’occasion récente, hybride, 100 % électrique ou utilitaire léger auprès d’un concessionnaire ou d’un particulier.',
+    targetAudience: 'Particuliers et professionnels libéraux renouvelant leur véhicule.',
+    keyPoints: [
+      'Financement possible jusqu’à 100 % du prix d’achat, sans apport obligatoire',
+      'En crédit affecté, le prêt est automatiquement lié à la livraison du véhicule',
+      'Conditions bonifiées sur les motorisations électriques et hybrides rechargeables',
+    ],
+    requiredDocuments: [
+      'Bon de commande, facture proforma ou carte grise (occasion)',
+      'Justificatifs de revenus des 3 derniers mois',
+      'Pièce d’identité et RIB nominatif',
+    ],
+  },
+  {
+    id: 'pret-travaux-energie',
+    name: 'Prêt travaux & rénovation énergétique',
+    category: 'particulier',
+    categoryLabel: 'Particulier · Habitat',
+    amountRange: '5 000 € – 75 000 €',
+    sampleAmount: 35000,
+    sampleDuration: 60,
+    durationRange: '12 à 120 mois',
+    rateRange: 'TAEG dès 4,20 %',
+    delay: 'Réponse sous 48h',
+    amortizationMode: 'Amortissable à échéances fixes',
+    guarantee: 'Sans hypothèque',
+    legalFramework: 'Loi Lagarde (jusqu’à 75 000 €)',
+    summary:
+      'Rénovation intérieure, isolation thermique, pompe à chaleur, panneaux photovoltaïques, extension, toiture ou aménagement extérieur sans toucher à votre crédit immobilier initial.',
+    targetAudience: 'Propriétaires occupants, copropriétaires et bailleurs.',
+    keyPoints: [
+      'Cumulable avec les aides publiques à la rénovation (MaPrimeRénov’, CEE)',
+      'Possibilité de déblocage progressif sur présentation de devis d’artisans RGE',
+      'Permet de valoriser le DPE et la valeur patrimoniale du bien sans frais de notaire',
+    ],
+    requiredDocuments: [
+      'Devis détaillés ou factures des entreprises du bâtiment',
+      'Titre de propriété ou dernier avis de taxe foncière',
+      'Dernier avis d’imposition et relevés bancaires',
+    ],
+  },
+  {
+    id: 'rachat-credits',
+    name: 'Regroupement & rachat de crédits',
+    category: 'particulier',
+    categoryLabel: 'Particulier · Restructuration',
+    amountRange: '10 000 € – 250 000 €',
+    sampleAmount: 45000,
+    sampleDuration: 84,
+    durationRange: '24 à 180 mois',
+    rateRange: 'TAEG dès 4,80 %',
+    delay: 'Étude complète sous 48h à 72h',
+    amortizationMode: 'Mensualité unique lissée',
+    guarantee: 'Sans garantie (conso) ou hypothécaire (> 60 % immo)',
+    legalFramework: 'Conso ou Immobilier selon la part immobilière rachetée',
+    summary:
+      'Fusion de plusieurs crédits à la consommation, découverts bancaires ou prêts immobiliers en une mensualité unique réduite et adaptée à votre reste à vivre actuel.',
+    targetAudience: 'Foyers souhaitant abaisser leur taux d’endettement sous les 35 %.',
+    keyPoints: [
+      'Réduction possible de la charge mensuelle globale jusqu’à 40 % par allongement',
+      'Une seule date de prélèvement et un interlocuteur bancaire unique',
+      'Possibilité d’intégrer une enveloppe de trésorerie complémentaire',
+    ],
+    requiredDocuments: [
+      'Tableaux d’amortissement et décomptes de remboursement des prêts en cours',
+      '3 derniers relevés de tous les comptes bancaires du foyer',
+      'Justificatifs de revenus et de logement',
+    ],
+  },
+  {
+    id: 'immo-residence-principale',
+    name: 'Prêt immobilier résidence principale',
+    category: 'immobilier',
+    categoryLabel: 'Immobilier · Acquisition',
+    amountRange: '75 000 € – 1 500 000 €',
+    sampleAmount: 250000,
+    sampleDuration: 240,
+    durationRange: '120 à 300 mois (10 à 25 ans)',
+    rateRange: 'Taux nominal dès 3,35 %',
+    delay: 'Accord de principe sous 48h',
+    amortizationMode: 'Amortissable à taux fixe ou à paliers',
+    guarantee: 'Caution mutuelle (Crédit Logement / SACCEF) ou hypothèque',
+    legalFramework: 'Crédit immobilier (Loi Scrivener · 10 jours de réflexion)',
+    summary:
+      'Financement de l’achat dans l’ancien, le neuf (VEFA), la construction (CCMI) ou le rachat de soulte, avec négociation globale des taux, frais de dossier et exonération d’IRA.',
+    targetAudience: 'Primo-accédants, secundo-accédants et acquéreurs de résidence principale.',
+    keyPoints: [
+      'Mise en concurrence multi-banques et optimisation de l’enveloppe globale',
+      'Négociation de la modularité des échéances et de la suppression des IRA',
+      'Vérification de la conformité HCSF (taux d’effort ≤ 35 %, durée ≤ 25 ans)',
+    ],
+    requiredDocuments: [
+      'Compromis de vente ou contrat de réservation VEFA signé',
+      '2 derniers avis d’imposition et 3 derniers bulletins de salaire',
+      'Relevés d’épargne justifiant l’apport personnel disponible',
+    ],
+  },
+  {
+    id: 'immo-locatif-sci',
+    name: 'Investissement locatif, LMNP & SCI',
+    category: 'immobilier',
+    categoryLabel: 'Immobilier · Patrimoine',
+    amountRange: '75 000 € – 2 500 000 €',
+    sampleAmount: 450000,
+    sampleDuration: 240,
+    durationRange: '120 à 300 mois',
+    rateRange: 'Taux nominal dès 3,55 %',
+    delay: 'Étude dédiée sous 72h',
+    amortizationMode: 'Amortissable avec différé travaux possible',
+    guarantee: 'Hypothèque, PPD ou caution société',
+    legalFramework: 'Prêt immobilier patrimonial ou financement personne morale (SCI)',
+    summary:
+      'Acquisition d’appartements, immeubles de rapport, locaux mixtes ou parts en nom propre, LMNP ou via SCI à l’IR / l’IS avec prise en compte des loyers futurs.',
+    targetAudience: 'Investisseurs particuliers, SCI familiales, holdings patrimoniales.',
+    keyPoints: [
+      'Intégration des revenus locatifs pondérés (70 % à 80 %) dans le calcul bancaire',
+      'Option de différé partiel ou total pendant la phase de travaux de réhabilitation',
+      'Structuration adaptée à la détention via SCI (associés personnes physiques ou morales)',
+    ],
+    requiredDocuments: [
+      'Estimation locative par agence ou baux en cours sur l’immeuble',
+      'Statuts de la SCI, Kbis et bilans le cas échéant',
+      'Patrimoine immobilier existant et encours de dettes détaillés',
+    ],
+  },
+  {
+    id: 'pret-relais-in-fine',
+    name: 'Prêt relais & Crédit in fine patrimonial',
+    category: 'immobilier',
+    categoryLabel: 'Immobilier · Montage avancé',
+    amountRange: '100 000 € – 3 000 000 €',
+    sampleAmount: 600000,
+    sampleDuration: 120,
+    durationRange: '12 à 24 mois (relais) · 60 à 180 mois (in fine)',
+    rateRange: 'Taux nominal dès 3,75 %',
+    delay: 'Montage sous 72h ouvrées',
+    amortizationMode: 'Intérêts seuls ou franchise totale jusqu’à cession',
+    guarantee: 'Nantissement de placements ou hypothèque de premier rang',
+    legalFramework: 'Crédit immobilier ou crédit adossé à nantissement',
+    summary:
+      'Avance sur la vente d’un bien immobilier (60 % à 70 % de la valeur nette estimée) ou prêt in fine optimisant la fiscalité foncière en adossant un portefeuille d’actifs.',
+    targetAudience: 'Propriétaires en transition d’achat-revente et contribuables fortement fiscalisés.',
+    keyPoints: [
+      'Permet d’acheter le nouveau bien sans attendre la signature définitive de la vente',
+      'En formule in fine, seuls les intérêts sont réglés mensuellement pendant la durée du prêt',
+      'Remboursement du capital en une fois à l’échéance ou lors de la cession',
+    ],
+    requiredDocuments: [
+      '2 avis de valeur immobilière ou mandat de vente signé (pour relais)',
+      'Relevés de valeurs mobilières / placements nantis (pour in fine)',
+      'Justificatifs patrimoniaux et fiscaux complets',
+    ],
+  },
+  {
+    id: 'credit-pro-bfr-materiel',
+    name: 'Crédit professionnel, matériel & BFR',
+    category: 'entreprise',
+    categoryLabel: 'Entreprise · Exploitation',
+    amountRange: '15 000 € – 1 000 000 €',
+    sampleAmount: 180000,
+    sampleDuration: 60,
+    durationRange: '12 à 84 mois',
+    rateRange: 'Taux nominal dès 3,90 %',
+    delay: 'Réponse sous 48h à 72h',
+    amortizationMode: 'Amortissable professionnel ou crédit-bail',
+    guarantee: 'Nantissement matériel / fonds ou contre-garantie Bpifrance',
+    legalFramework: 'Financement professionnel (Code monétaire et financier)',
+    summary:
+      'Financement d’équipements productifs, flottes utilitaires, aménagements de points de vente, reprise de fonds de commerce ou renforcement du besoin en fonds de roulement.',
+    targetAudience: 'Artisans, commerçants, professions libérales, TPE et PME.',
+    keyPoints: [
+      'Analyse fondée sur l’EBE, la CAF (Capacité d’Autofinancement) et le prévisionnel',
+      'Limitation possible de la caution personnelle du dirigeant via contre-garantie publique',
+      'Échéances calées sur la saisonnalité de votre chiffre d’affaires',
+    ],
+    requiredDocuments: [
+      'Extrait Kbis de moins de 3 mois et statuts de la société',
+      '2 à 3 dernières liasses fiscales et situation comptable intermédiaire',
+      'Devis d’investissement ou plan de trésorerie à 12 mois',
+    ],
+  },
+  {
+    id: 'grand-projet-corporate',
+    name: 'Financement corporate, murs & croissance (jusqu’à 5 M€)',
+    category: 'entreprise',
+    categoryLabel: 'Entreprise · Grands Projets',
+    amountRange: '500 000 € – 5 000 000 €',
+    sampleAmount: 2500000,
+    sampleDuration: 120,
+    durationRange: '36 à 240 mois',
+    rateRange: 'Taux nominal dès 3,85 %',
+    delay: 'Comité d’engagement sous 72h',
+    amortizationMode: 'Dette senior amortissable, tranches ou club deal bancaire',
+    guarantee: 'Hypothèque, nantissement de titres ou co-financement bancaire',
+    legalFramework: 'Financement structuré B2B & immobilier d’entreprise',
+    summary:
+      'Structuration d’opérations d’envergure jusqu’à 5 000 000 € : acquisition d’entrepôts, usines ou bureaux, lignes industrielles lourdes, opérations de LBO, croissance externe ou refinancement de dette.',
+    targetAudience: 'PME établies, ETI, groupes familiaux, foncières et holdings de reprise.',
+    keyPoints: [
+      'Montage en pool bancaire ou co-financement multi-établissements au-delà de 1,5 M€',
+      'Structuration sur mesure (tranche amortissable + tranche in fine / différé)',
+      'Accompagnement complet jusqu’au comité de crédit et au tirage des fonds',
+    ],
+    requiredDocuments: [
+      '3 derniers bilans certifiés (liasses + annexes) et organigramme juridique',
+      'Mémorandum d’opération, business plan 5 ans et tableau de DSCR',
+      'Promesse de vente, protocole d’acquisition ou expertise immobilière',
+    ],
+  },
+];
+
+export interface RepaymentStructureInfo {
+  step: string;
+  title: string;
+  audience: string;
+  mechanism: string;
+  benefit: string;
+}
+
+export const REPAYMENT_STRUCTURES: RepaymentStructureInfo[] = [
+  {
+    step: '01.',
+    title: 'Amortissable à échéances constantes',
+    audience: 'Particuliers, Immobilier & PME (500 € – 5 M€)',
+    mechanism:
+      'Chaque mensualité rembourse une part croissante de capital et une part décroissante d’intérêts calculés sur le capital restant dû.',
+    benefit:
+      'Visibilité totale du budget du premier au dernier mois sans mauvaise surprise sur le coût total.',
+  },
+  {
+    step: '02.',
+    title: 'Amortissable avec différé (partiel ou total)',
+    audience: 'Travaux, VEFA, Lancement d’activité & Capex industriel',
+    mechanism:
+      'Pendant 3 à 24 mois, vous ne réglez que les intérêts (différé partiel) ou reportez capital et intérêts jusqu’à la mise en service ou perception des loyers.',
+    benefit:
+      'Préserve votre trésorerie pendant la phase de construction, d’installation ou de montée en charge.',
+  },
+  {
+    step: '03.',
+    title: 'Prêt in fine & prêt relais',
+    audience: 'Patrimonial, SCI & Transition immobilière (100 k€ – 3 M€)',
+    mechanism:
+      'Vous payez uniquement les intérêts durant toute la durée du crédit, et soldez l’intégralité du capital en une fois à l’échéance prévue.',
+    benefit:
+      'Optimise l’effort mensuel et la déductibilité des intérêts fonciers lorsque le capital est garanti par un actif.',
+  },
+  {
+    step: '04.',
+    title: 'Montage à paliers & co-financement bancaire',
+    audience: 'Opérations complexes & Grands Projets (750 k€ – 5 M€)',
+    mechanism:
+      'Combine plusieurs lignes de prêt (durées différentes, prêt principal + crédit vendeur ou subvention) ou plusieurs banques en pool pour atteindre jusqu’à 5 000 000 €.',
+    benefit:
+      'Lisse l’endettement global et répartit le risque pour obtenir un accord même sur des montants élevés.',
+  },
+];
+
+export interface BorrowerProfileChecklist {
+  profile: string;
+  scope: string;
+  keyRatio: string;
+  docs: string[];
+  brokerTip: string;
+}
+
+export const BORROWER_PROFILES_CHECKLIST: BorrowerProfileChecklist[] = [
+  {
+    profile: 'Salarié & Fonctionnaire',
+    scope: '500 € à 750 000 €',
+    keyRatio: 'Taux d’effort ≤ 35 % des revenus nets',
+    docs: [
+      '3 derniers bulletins de salaire + contrat de travail (si récent)',
+      '2 derniers avis d’imposition et 3 relevés bancaires récents',
+      'Justificatif de domicile et justificatif d’apport le cas échéant',
+    ],
+    brokerTip:
+      'Privilégiez des relevés sans incident ni découvert non autorisé sur les 90 derniers jours avant le dépôt.',
+  },
+  {
+    profile: 'Indépendant & Profession libérale',
+    scope: '500 € à 1 500 000 €',
+    keyRatio: 'Moyenne des 2 à 3 derniers BNC / BIC retenue',
+    docs: [
+      '2 ou 3 dernières déclarations 2035 / liasses fiscales complètes',
+      'Attestation d’inscription URSSAF / Ordre professionnel / SIRENE',
+      'Relevés bancaires professionnels et personnels des 3 derniers mois',
+    ],
+    brokerTip:
+      'Joindre une situation comptable intermédiaire récente permet de valoriser une hausse d’activité de l’année en cours.',
+  },
+  {
+    profile: 'Investisseur & SCI familiale',
+    scope: '75 000 € à 3 000 000 €',
+    keyRatio: 'Loyers futurs intégrés à 70–80 % dans le calcul',
+    docs: [
+      'Statuts de la SCI, extrait Kbis et pièces d’identité des associés',
+      'État patrimonial détaillé (biens détenus, valeurs, crédits restants)',
+      'Compromis de vente, devis travaux et 2 estimations locatives',
+    ],
+    brokerTip:
+      'Présenter un dossier patrimonial consolidé avec épargne de précaution accélère l’accord sur les dossiers multi-lots.',
+  },
+  {
+    profile: 'PME, ETI & Holding (jusqu’à 5 M€)',
+    scope: '150 000 € à 5 000 000 €',
+    keyRatio: 'DSCR ≥ 1,20x (EBE couvrant largement les annuités)',
+    docs: [
+      '3 derniers bilans & comptes de résultat détaillés + liasse fiscale',
+      'Prévisionnel d’activité à 3–5 ans et plan de financement complet',
+      'Kbis, répartition du capital et note de présentation du projet',
+    ],
+    brokerTip:
+      'Pour les montants supérieurs à 1 M€, la structuration préalable en note de synthèse réduit les délais de comité.',
+  },
+];
+
+export const BENCHMARK_SCENARIOS: { amount: number; durationMonths: number; label: string }[] = [
+  { amount: 1500, durationMonths: 6, label: 'Trésorerie rapide' },
+  { amount: 5000, durationMonths: 12, label: 'Dépense ou équipement' },
+  { amount: 15000, durationMonths: 36, label: 'Prêt personnel / Auto' },
+  { amount: 50000, durationMonths: 60, label: 'Travaux ou véhicule neuf' },
+  { amount: 250000, durationMonths: 180, label: 'Immobilier résidentiel' },
+  { amount: 750000, durationMonths: 240, label: 'Immeuble ou patrimoine' },
+  { amount: 1500000, durationMonths: 120, label: 'Investissement PME / Locaux' },
+  { amount: 5000000, durationMonths: 180, label: 'Opération corporate / Foncière' },
+];
+

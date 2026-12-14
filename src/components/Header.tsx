@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ScrollProgressBar } from './MotionPrimitives';
 
 export type AppRoute =
   | '/'
@@ -122,40 +124,49 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
       </div>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1.5">
-          {NAV_ITEMS.map((item) => {
-            const isActive = currentRoute === item.route;
-            return (
-              <a
-                key={item.route}
-                href={item.route}
-                onClick={(e) => handleLinkClick(e, item.route)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
-                  isActive
-                    ? 'bg-[#E8FAF3] text-[#0B192C] font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50'
-                }`}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1.5"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = currentRoute === item.route;
+              return (
+                <a
+                  key={item.route}
+                  href={item.route}
+                  onClick={(e) => handleLinkClick(e, item.route)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
+                    isActive
+                      ? 'bg-[#E8FAF3] text-[#0B192C] font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate('/demande');
+                }}
+                className="w-full px-5 py-3 text-sm font-semibold text-[#0B192C] bg-[#00C881] hover:bg-[#00B67A] rounded-xl transition-colors"
               >
-                {item.label}
-              </a>
-            );
-          })}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onNavigate('/demande');
-              }}
-              className="w-full px-5 py-3 text-sm font-semibold text-[#0B192C] bg-[#00C881] hover:bg-[#00B67A] rounded-xl transition-colors"
-            >
-              Faire une demande
-            </button>
-          </div>
-        </div>
-      )}
+                Faire une demande
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <ScrollProgressBar />
     </header>
   );
 };

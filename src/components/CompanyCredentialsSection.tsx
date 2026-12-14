@@ -1,5 +1,6 @@
 import React from 'react';
-import { Building2, ExternalLink, FileText, Lock, ShieldCheck } from 'lucide-react';
+import { Building2, FileText, Lock, ShieldCheck } from 'lucide-react';
+import { ScrollReveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 export const CompanyCredentialsSection: React.FC = () => {
   return (
@@ -10,7 +11,7 @@ export const CompanyCredentialsSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Narrative */}
-          <div className="lg:col-span-5 space-y-4">
+          <ScrollReveal className="lg:col-span-5 space-y-4" yOffset={20}>
             <p className="text-sm font-semibold text-[#009963]">
               Cabinet de courtage immatriculé
             </p>
@@ -39,10 +40,10 @@ export const CompanyCredentialsSection: React.FC = () => {
                 L.519-6 du Code monétaire et financier).
               </span>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right Official Kbis Ledger */}
-          <div className="lg:col-span-7 bg-[#F7F9FB] rounded-2xl border border-slate-200 p-6 sm:p-8">
+          <ScrollReveal delay={0.08} yOffset={24} className="lg:col-span-7 bg-[#F7F9FB] rounded-2xl border border-slate-200 p-6 sm:p-8">
             <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-slate-200">
               <h2 className="text-base font-bold text-[#0B192C]">
                 Informations légales & Extrait Kbis
@@ -109,64 +110,54 @@ export const CompanyCredentialsSection: React.FC = () => {
                 </dd>
               </div>
             </dl>
-
-            <div className="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="text-slate-600">
-                Code de vérification Infogreffe :{' '}
-                <span className="font-mono font-bold text-[#0B192C]">gNlJeavQ2O</span>
-              </div>
-              <a
-                href="https://controle.infogreffe.fr/controle"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#008C5A] hover:text-[#0B192C] transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Contrôler sur Infogreffe</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Mission, Scope & Ethics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-200">
-          <div className="rounded-2xl border border-slate-200 p-6 space-y-2.5">
-            <Building2 className="w-5 h-5 text-[#009963]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#0B192C]">
-              Rôle d’intermédiaire indépendant
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              CREDITPRET-COURTAGE analyse votre besoin, structure votre dossier financier
-              et le présente à plusieurs établissements bancaires ou organismes spécialisés
-              afin de comparer objectivement taux, frais et souplesse de remboursement.
-            </p>
-          </div>
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-200">
+          <StaggerItem className="h-full">
+            <div className="h-full rounded-2xl border border-slate-200 p-6 space-y-2.5">
+              <Building2 className="w-5 h-5 text-[#009963]" aria-hidden="true" />
+              <h3 className="text-base font-bold text-[#0B192C]">
+                Rôle d’intermédiaire indépendant
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                CREDITPRET-COURTAGE analyse votre besoin, structure votre dossier financier
+                et le présente à plusieurs établissements bancaires ou organismes spécialisés
+                afin de comparer objectivement taux, frais et souplesse de remboursement.
+              </p>
+            </div>
+          </StaggerItem>
 
-          <div className="rounded-2xl border border-slate-200 p-6 space-y-2.5">
-            <FileText className="w-5 h-5 text-[#009963]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#0B192C]">
-              Périmètre strict & transparence
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Notre activité couvre exclusivement les opérations de banque, services de
-              paiement et crédits de 500 € à 5 000 000 € (particuliers, immobilier et
-              entreprises), à l’exclusion de toute activité d’assurance ou caisse de
-              retraite.
-            </p>
-          </div>
+          <StaggerItem className="h-full">
+            <div className="h-full rounded-2xl border border-slate-200 p-6 space-y-2.5">
+              <FileText className="w-5 h-5 text-[#009963]" aria-hidden="true" />
+              <h3 className="text-base font-bold text-[#0B192C]">
+                Périmètre strict & transparence
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Notre activité couvre exclusivement les opérations de banque, services de
+                paiement et crédits de 500 € à 5 000 000 € (particuliers, immobilier et
+                entreprises), à l’exclusion de toute activité d’assurance ou caisse de
+                retraite.
+              </p>
+            </div>
+          </StaggerItem>
 
-          <div className="rounded-2xl border border-slate-200 p-6 space-y-2.5">
-            <Lock className="w-5 h-5 text-[#009963]" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[#0B192C]">
-              Confidentialité & Conformité RGPD
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Vos données personnelles et comptables sont traitées uniquement pour l’étude
-              de votre demande de financement et ne sont transmises qu’aux partenaires
-              financiers sélectionnés pour votre projet.
-            </p>
-          </div>
-        </div>
+          <StaggerItem className="h-full">
+            <div className="h-full rounded-2xl border border-slate-200 p-6 space-y-2.5">
+              <Lock className="w-5 h-5 text-[#009963]" aria-hidden="true" />
+              <h3 className="text-base font-bold text-[#0B192C]">
+                Confidentialité & Conformité RGPD
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Vos données personnelles et comptables sont traitées uniquement pour l’étude
+                de votre demande de financement et ne sont transmises qu’aux partenaires
+                financiers sélectionnés pour votre projet.
+              </p>
+            </div>
+          </StaggerItem>
+        </StaggerGrid>
       </div>
     </section>
   );

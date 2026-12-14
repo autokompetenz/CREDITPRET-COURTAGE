@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronDown, FolderCheck } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { FAQ_ITEMS, FaqItem } from '../data/loanData';
+import { ScrollReveal } from './MotionPrimitives';
 
 type CategoryFilter = 'Toutes' | FaqItem['category'];
 
@@ -26,14 +28,16 @@ export const FaqSection: React.FC = () => {
     <section id="faq" className="py-12 sm:py-16 bg-white min-h-[calc(100vh-12rem)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <div>
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-sm font-semibold text-[#009963] mb-2">
-              Questions fréquentes & Réglementation
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
-              Tout savoir sur les financements CREDITPRET-COURTAGE jusqu’à 5 000 000 €
-            </h1>
-          </div>
+          <ScrollReveal yOffset={18}>
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <p className="text-sm font-semibold text-[#009963] mb-2">
+                Questions fréquentes & Réglementation
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
+                Tout savoir sur les financements CREDITPRET-COURTAGE jusqu’à 5 000 000 €
+              </h1>
+            </div>
+          </ScrollReveal>
 
           <div
             role="tablist"
@@ -93,11 +97,19 @@ export const FaqSection: React.FC = () => {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="pb-5 pr-4 sm:pr-8 text-sm sm:text-base text-slate-600 leading-relaxed">
-                      {item.answer}
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="pb-5 pr-4 sm:pr-8 text-sm sm:text-base text-slate-600 leading-relaxed"
+                      >
+                        {item.answer}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
@@ -105,7 +117,8 @@ export const FaqSection: React.FC = () => {
         </div>
 
         {/* Document Preparation Checklist */}
-        <div className="rounded-2xl border border-slate-200 bg-[#F7F9FB] p-6 sm:p-8 space-y-5">
+        <ScrollReveal>
+          <div className="rounded-2xl border border-slate-200 bg-[#F7F9FB] p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-2.5">
             <FolderCheck className="w-5 h-5 text-[#009963]" aria-hidden="true" />
             <h2 className="text-lg font-bold text-[#0B192C]">
@@ -140,7 +153,8 @@ export const FaqSection: React.FC = () => {
               </ul>
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

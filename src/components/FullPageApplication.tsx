@@ -98,7 +98,6 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
   const [docsConfirmed, setDocsConfirmed] = useState(false);
 
   const [contractAccepted, setContractAccepted] = useState(false);
-  const [smsCode, setSmsCode] = useState('');
   const [signatureError, setSignatureError] = useState('');
   const [createdRecord, setCreatedRecord] = useState<LoanApplicationRecord | null>(null);
 
@@ -165,10 +164,6 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
   const handleFinalize = () => {
     if (!contractAccepted) {
       setSignatureError('Veuillez valider les informations précontractuelles et le mandat SEPA.');
-      return;
-    }
-    if (!/^\d{4}$/.test(smsCode.trim())) {
-      setSignatureError('Saisissez le code de signature à 4 chiffres (ex. 1234).');
       return;
     }
     setSignatureError('');
@@ -253,7 +248,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                   { num: 1, label: '01. Projet' },
                   { num: 2, label: '02. Profil' },
                   { num: 3, label: '03. Banque' },
-                  { num: 4, label: '04. Signature' },
+                  { num: 4, label: '04. Validation' },
                 ].map((s) => (
                   <span
                     key={s.num}
@@ -295,7 +290,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
               <p className="text-sm sm:text-base text-slate-600 mt-2">
                 {createdRecord.amount > 75_000
                   ? 'Votre dossier a été transmis à notre équipe dédiée CREDITPRET-COURTAGE. Vous recevrez votre réponse définitive sous 48 à 72h ouvrées.'
-                  : `Votre dossier a été validé et signé électroniquement avec ${createdRecord.bankName}. Vous recevrez un récapitulatif complet par e-mail à ${createdRecord.applicant.email}.`}
+                  : `Votre dossier a été validé et transmis avec ${createdRecord.bankName}. Vous recevrez un récapitulatif complet par e-mail à ${createdRecord.applicant.email}.`}
               </p>
             </div>
 
@@ -803,7 +798,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                         {form.firstName} {form.lastName}
                         {form.companyName ? ` · ${form.companyName}` : ''}, votre demande
                         de {formatEuro(amount, 0)} sur{' '}
-                        {formatDurationLabel(durationMonths)} est prête pour signature.
+                        {formatDurationLabel(durationMonths)} est prête pour validation.
                       </p>
                     </div>
                   </div>
@@ -812,7 +807,10 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <input
                       type="checkbox"
                       checked={contractAccepted}
-                      onChange={(e) => setContractAccepted(e.target.checked)}
+                      onChange={(e) => {
+                        setContractAccepted(e.target.checked);
+                        if (e.target.checked) setSignatureError('');
+                      }}
                       className="mt-0.5 w-4 h-4 accent-[#00C881]"
                     />
                     <span className="text-xs text-slate-700 leading-relaxed">
@@ -821,20 +819,6 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       prélèvement SEPA sur mon compte {selectedBank?.name}.
                     </span>
                   </label>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Code de signature électronique par SMS (saisissez « 1234 »)
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={4}
-                      value={smsCode}
-                      onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder="1234"
-                      className="w-40 px-4 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-lg tracking-widest text-[#0B192C] focus:border-[#00C881] focus:outline-none"
-                    />
-                  </div>
 
                   {signatureError && (
                     <p className="text-xs font-medium text-rose-600">{signatureError}</p>
@@ -854,7 +838,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={handleFinalize}
                       className="px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors cursor-pointer"
                     >
-                      Signer et transmettre ma demande
+                      Valider et transmettre ma demande
                     </button>
                   </div>
                 </div>
