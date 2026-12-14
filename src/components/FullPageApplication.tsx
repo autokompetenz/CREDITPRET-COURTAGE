@@ -295,21 +295,21 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 text-left text-sm space-y-2.5">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Palier & Objet</span>
-                <span className="font-semibold text-[#0B192C]">
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 shrink-0">Palier & Objet</span>
+                <span className="font-semibold text-[#0B192C] text-right">
                   {createdRecord.tierLabel} · {createdRecord.projectPurpose}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Mensualité prévue</span>
-                <span className="font-semibold text-[#009963] tabular-nums">
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 shrink-0">Mensualité prévue</span>
+                <span className="font-semibold text-[#009963] tabular-nums text-right">
                   {formatEuro(createdRecord.monthlyPayment)} ({formatShortDuration(createdRecord.durationMonths)})
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Première échéance</span>
-                <span className="font-semibold text-[#0B192C]">
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 shrink-0">Première échéance</span>
+                <span className="font-semibold text-[#0B192C] text-right">
                   {createdRecord.schedule[0]?.dateLabel}
                 </span>
               </div>
@@ -450,10 +450,10 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>Continuer vers votre profil</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -474,7 +474,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <span className="block text-xs font-semibold text-slate-700 mb-2">
                       Statut du demandeur
                     </span>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {(
                         [
                           { id: 'particulier', label: 'Particulier' },
@@ -486,7 +486,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                           key={opt.id}
                           type="button"
                           onClick={() => setForm({ ...form, applicantType: opt.id })}
-                          className={`py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl border transition-colors cursor-pointer ${
+                          className={`min-h-[44px] py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl border transition-colors whitespace-nowrap cursor-pointer ${
                             form.applicantType === opt.id
                               ? 'border-[#0B192C] bg-[#0B192C] text-white'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
@@ -655,11 +655,11 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Retour</span>
@@ -669,10 +669,10 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={() => {
                         if (validateStep2()) setStep(3);
                       }}
-                      className="px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>Passer à la vérification bancaire</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -764,11 +764,11 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     </span>
                   </label>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Retour</span>
@@ -777,10 +777,10 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       type="button"
                       disabled={!bankVerified || !docsConfirmed}
                       onClick={() => setStep(4)}
-                      className="px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] disabled:bg-slate-200 disabled:text-slate-400 text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                      className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] disabled:bg-slate-200 disabled:text-slate-400 text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                     >
                       <span>Passer à la validation finale</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -824,11 +824,11 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <p className="text-xs font-medium text-rose-600">{signatureError}</p>
                   )}
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Retour</span>
@@ -836,7 +836,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <button
                       type="button"
                       onClick={handleFinalize}
-                      className="px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors cursor-pointer"
+                      className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors cursor-pointer"
                     >
                       Valider et transmettre ma demande
                     </button>

@@ -503,8 +503,11 @@ export const FRENCH_BANKS: BankOption[] = [
 export interface Testimonial {
   id: string;
   name: string;
+  role: string;
   city: string;
-  avatar: string;
+  category: 'particulier' | 'immobilier' | 'entreprise';
+  rating: number;
+  avatar?: string;
   loanContext: string;
   date: string;
   quote: string;
@@ -515,7 +518,10 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 'camille',
     name: 'Camille Laurent',
+    role: 'Architecte d’intérieur',
     city: 'Lyon',
+    category: 'particulier',
+    rating: 5,
     avatar: '/src/assets/images/finfrog_avatar_camille_1797270726005.jpg',
     loanContext: '15 000 € sur 36 mois · Travaux & aménagement',
     date: 'Il y a 3 jours',
@@ -526,24 +532,147 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 'thomas',
     name: 'Thomas Mercier',
+    role: 'Directeur général, Atelier Mercier SAS',
     city: 'Nantes',
+    category: 'entreprise',
+    rating: 5,
     avatar: '/src/assets/images/finfrog_avatar_thomas_1797270726185.jpg',
     loanContext: '1 250 000 € sur 10 ans · Croissance industrielle PME',
     date: 'Il y a 1 semaine',
     quote:
       "Nous avions besoin de financer deux lignes de production et un bâtiment logistique. Le test d'éligibilité initial puis la constitution du dossier jusqu'à 1,25 M€ nous ont évité des semaines d'allers-retours bancaires.",
-    outcome: 'Dossier structuré en 48h avec suivi personnalisé par un conseiller.',
+    outcome: 'Comité d’engagement validé en 48h avec pool de deux banques.',
   },
   {
     id: 'sarah',
     name: 'Sarah Benali',
+    role: 'Cadre de santé',
     city: 'Bordeaux',
+    category: 'immobilier',
+    rating: 5,
     avatar: '/src/assets/images/finfrog_avatar_sarah_1797270726994.jpg',
-    loanContext: '340 000 € sur 15 ans · Acquisition immobilière',
+    loanContext: '340 000 € sur 15 ans · Résidence principale',
     date: 'Il y a 2 semaines',
     quote:
       "J'ai comparé plusieurs durées pour respecter mon seuil de 35 % d'endettement avant de déposer mon dossier. Pouvoir ajuster mon jour de prélèvement au 5 du mois directement en ligne est très rassurant.",
-    outcome: 'TAEG transparent et échéancier consultable à tout moment.',
+    outcome: 'TAEG fixe transparent et exonération d’IRA négociée.',
+  },
+  {
+    id: 'julien',
+    name: 'Julien Lefèvre',
+    role: 'Technicien de maintenance',
+    city: 'Arras',
+    category: 'particulier',
+    rating: 5,
+    loanContext: '2 400 € sur 12 mois · Trésorerie Express',
+    date: 'Il y a 5 jours',
+    quote:
+      "Suite à une panne moteur imprévue, j'avais besoin de 2 400 € rapidement sans passer par un découvert bancaire coûteux. La vérification via ma banque a pris moins de deux minutes.",
+    outcome: 'Virement reçu le lendemain matin, mensualité calée le 10 du mois.',
+  },
+  {
+    id: 'helene',
+    name: 'Hélène & Marc Deschamps',
+    role: 'Gérants de SCI familiale',
+    city: 'Lille',
+    category: 'immobilier',
+    rating: 5,
+    loanContext: '680 000 € sur 20 ans · Immeuble de rapport & LMNP',
+    date: 'Il y a 10 jours',
+    quote:
+      "Notre banque historique bloquait à cause de la prise en compte partielle des loyers. CREDITPRET-COURTAGE a structuré le montage en SCI avec 12 mois de différé travaux pour sécuriser le cash-flow.",
+    outcome: 'Financement accordé à 100 % hors frais de notaire en 72h.',
+  },
+  {
+    id: 'karim',
+    name: 'Karim Haddad',
+    role: 'Dirigeant, Logistique Nord-Pas-de-Calais',
+    city: 'Valenciennes',
+    category: 'entreprise',
+    rating: 5,
+    loanContext: '4 200 000 € sur 15 ans · Entrepôt & flotte utilitaire',
+    date: 'Il y a 2 semaines',
+    quote:
+      "Pour une opération de 4,2 M€ mêlant murs d'entrepôt et véhicules électriques, nous cherchions un montage sans caution personnelle excessive. Le dossier complet présenté en comité a emporté l'adhésion immédiate.",
+    outcome: 'Co-financement structuré avec contre-garantie et taux fixe sur 15 ans.',
+  },
+  {
+    id: 'claire',
+    name: 'Claire Vasseur',
+    role: 'Professeure des écoles',
+    city: 'Rennes',
+    category: 'particulier',
+    rating: 5,
+    loanContext: '28 500 € sur 48 mois · Véhicule hybride rechargeable',
+    date: 'Il y a 3 semaines',
+    quote:
+      "Le concessionnaire proposait une LOA à plus de 8 % de coût effectif. En simulant mon crédit auto ici, j'ai obtenu un prêt classique à taux fixe bien inférieur tout en restant immédiatement propriétaire.",
+    outcome: 'Économie de plus de 3 100 € sur la durée totale du financement.',
+  },
+  {
+    id: 'antoine',
+    name: 'Antoine Morel',
+    role: 'Chirurgien-dentiste libéral',
+    city: 'Toulouse',
+    category: 'entreprise',
+    rating: 5,
+    loanContext: '320 000 € sur 7 ans · Équipement cabinet & BFR',
+    date: 'Il y a 3 semaines',
+    quote:
+      "En profession libérale, les banques demandent souvent des liasses difficiles à interpréter. L'équipe a valorisé ma situation intermédiaire et structuré l'achat du plateau technique en un seul dossier.",
+    outcome: 'Accord de principe en 48h et déblocage sur factures matériel.',
+  },
+  {
+    id: 'sophie',
+    name: 'Sophie & Benoît Garnier',
+    role: 'Propriétaires occupants',
+    city: 'Strasbourg',
+    category: 'particulier',
+    rating: 5,
+    loanContext: '52 000 € sur 84 mois · Rénovation énergétique & PAC',
+    date: 'Il y a 1 mois',
+    quote:
+      "Nous avons refait l'isolation complète et installé une pompe à chaleur sans renégocier notre prêt immobilier à 1,4 %. L'enveloppe travaux nous a permis de passer de l'étiquette E à B.",
+    outcome: 'Déblocage progressif calé sur les appels de fonds des artisans RGE.',
+  },
+  {
+    id: 'mehdi',
+    name: 'Mehdi Mansouri',
+    role: 'Responsable achats',
+    city: 'Marseille',
+    category: 'particulier',
+    rating: 4,
+    loanContext: '48 000 € sur 96 mois · Regroupement de 4 crédits',
+    date: 'Il y a 1 mois',
+    quote:
+      "Entre deux crédits auto, un renouvelable et des travaux, nos mensualités atteignaient 1 280 €/mois. Le regroupement les a ramenées à une seule échéance de 602 € le 5 du mois.",
+    outcome: 'Taux d’endettement ramené à 29 % avec une trésorerie de sécurité.',
+  },
+  {
+    id: 'delphine',
+    name: 'Delphine Chevalier',
+    role: 'Notaire associée & investisseuse',
+    city: 'Paris',
+    category: 'immobilier',
+    rating: 5,
+    loanContext: '950 000 € sur 12 ans · Prêt relais & acquisition patrimoniale',
+    date: 'Il y a 1 mois',
+    quote:
+      "Nous devions signer notre nouvel appartement avant la vente définitive du précédent. Le montage relais + prêt amortissable négocié a évité toute vente précipitée et préservé notre prix de cession.",
+    outcome: 'Offre émise dans les temps pour la signature authentique.',
+  },
+  {
+    id: 'laurent',
+    name: 'Laurent & Élodie Perrin',
+    role: 'Fondateurs, Perrin Agro-Industrie',
+    city: 'Dijon',
+    category: 'entreprise',
+    rating: 5,
+    loanContext: '2 800 000 € sur 12 ans · Acquisition de société & BFR',
+    date: 'Il y a 2 mois',
+    quote:
+      "Pour le rachat d'un concurrent régional, la rapidité d'exécution face au cédant était décisive. La note d'opération et le tableau de couverture de dette préparés par le cabinet ont convaincu dès le premier rendez-vous.",
+    outcome: 'Bouclage financier complet de 2,8 M€ avant la date limite du protocole.',
   },
 ];
 

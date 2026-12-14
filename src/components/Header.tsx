@@ -141,7 +141,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                   href={item.route}
                   onClick={(e) => handleLinkClick(e, item.route)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
+                  className={`min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-sm font-medium ${
                     isActive
                       ? 'bg-[#E8FAF3] text-[#0B192C] font-semibold'
                       : 'text-slate-700 hover:bg-slate-50'
@@ -158,7 +158,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                   setMobileMenuOpen(false);
                   onNavigate('/demande');
                 }}
-                className="w-full px-5 py-3 text-sm font-semibold text-[#0B192C] bg-[#00C881] hover:bg-[#00B67A] rounded-xl transition-colors"
+                className="w-full min-h-[46px] px-5 py-3 text-sm font-semibold text-[#0B192C] bg-[#00C881] hover:bg-[#00B67A] rounded-xl transition-colors"
               >
                 Faire une demande
               </button>

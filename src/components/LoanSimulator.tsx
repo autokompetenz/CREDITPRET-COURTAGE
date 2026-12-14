@@ -177,7 +177,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                   value={amount.toLocaleString('fr-FR')}
                   onChange={(e) => handleDirectAmountInput(e.target.value)}
                   aria-label="Saisir un montant exact entre 500 et 5 000 000 euros"
-                  className="w-28 sm:w-36 text-right text-lg sm:text-2xl font-extrabold text-[#0B192C] bg-transparent focus:outline-none tabular-nums"
+                  className="w-32 sm:w-36 text-right text-lg sm:text-2xl font-extrabold text-[#0B192C] bg-transparent focus:outline-none tabular-nums"
                 />
                 <span className="ml-1.5 text-base sm:text-lg font-bold text-slate-500">
                   €
@@ -330,7 +330,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#E8FAF3] border border-[#00C881] p-4 flex items-center justify-between gap-4">
+          <div className="rounded-xl bg-[#E8FAF3] border border-[#00C881] p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div>
               <span className="block text-xs font-medium text-[#0B192C]/75">
                 Capital maximal finançable

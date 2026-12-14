@@ -1,28 +1,217 @@
-import React, { useState } from 'react';
-import { Star } from 'lucide-react';
-import { TESTIMONIALS } from '../data/loanData';
+import React, { useEffect, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  Pause,
+  Play,
+  SlidersHorizontal,
+  Star,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { LoanCategory, TESTIMONIALS, Testimonial } from '../data/loanData';
 import { ScrollReveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
+
+type CategoryFilter = 'all' | LoanCategory;
+type ViewMode = 'carousel' | 'grid';
+
+const CATEGORY_FILTERS: { id: CategoryFilter; label: string; count: number }[] = [
+  { id: 'all', label: 'Tous les avis', count: TESTIMONIALS.length },
+  {
+    id: 'particulier',
+    label: 'Particuliers',
+    count: TESTIMONIALS.filter((t) => t.category === 'particulier').length,
+  },
+  {
+    id: 'immobilier',
+    label: 'Immobilier & SCI',
+    count: TESTIMONIALS.filter((t) => t.category === 'immobilier').length,
+  },
+  {
+    id: 'entreprise',
+    label: 'Entreprises',
+    count: TESTIMONIALS.filter((t) => t.category === 'entreprise').length,
+  },
+];
+
+const slideVariants = {
+  enter: (direction: number) => ({
+    x: direction >= 0 ? 48 : -48,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
+  },
+  exit: (direction: number) => ({
+    x: direction >= 0 ? -48 : 48,
+    opacity: 0,
+    transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
+  }),
+};
+
+function getInitials(name: string): string {
+  return name
+    .replace('&', '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
 
 export const TestimonialsSection: React.FC = () => {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+  const [viewMode, setViewMode] = useState<ViewMode>('carousel');
+  const [pageIndex, setPageIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const [slidesPerView, setSlidesPerView] = useState<number>(() => {
+    if (typeof window === 'undefined') return 3;
+    if (window.innerWidth < 768) return 1;
+    if (window.innerWidth < 1024) return 2;
+    return 3;
+  });
+
+  useEffect(() => {
+    const updateSlidesPerView = () => {
+      if (window.innerWidth < 768) setSlidesPerView(1);
+      else if (window.innerWidth < 1024) setSlidesPerView(2);
+      else setSlidesPerView(3);
+    };
+    window.addEventListener('resize', updateSlidesPerView);
+    return () => window.removeEventListener('resize', updateSlidesPerView);
+  }, []);
+
+  const filteredTestimonials =
+    categoryFilter === 'all'
+      ? TESTIMONIALS
+      : TESTIMONIALS.filter((item) => item.category === categoryFilter);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTestimonials.length / slidesPerView));
+  const safePageIndex = Math.min(pageIndex, totalPages - 1);
+
+  useEffect(() => {
+    setPageIndex(0);
+  }, [categoryFilter, slidesPerView]);
+
+  useEffect(() => {
+    if (viewMode !== 'carousel' || !isAutoPlay || isHovered || totalPages <= 1) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setPageIndex((prev) => (prev + 1) % totalPages);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [viewMode, isAutoPlay, isHovered, totalPages]);
+
+  const goPrev = () => {
+    setDirection(-1);
+    setPageIndex((prev) => (prev - 1 + totalPages) % totalPages);
+  };
+
+  const goNext = () => {
+    setDirection(1);
+    setPageIndex((prev) => (prev + 1) % totalPages);
+  };
+
+  const currentSlice = filteredTestimonials.slice(
+    safePageIndex * slidesPerView,
+    safePageIndex * slidesPerView + slidesPerView
+  );
+
+  const renderCard = (item: Testimonial) => {
+    const initials = getInitials(item.name);
+    const showPhoto = Boolean(item.avatar) && !failedImages[item.id];
+
+    return (
+      <article className="h-full bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center gap-3.5 mb-4">
+            <div className="w-12 h-12 rounded-full overflow-hidden bg-[#0B192C] text-[#7FFFD0] flex items-center justify-center shrink-0">
+              {showPhoto ? (
+                <img
+                  src={item.avatar}
+                  alt={`Portrait de ${item.name}`}
+                  referrerPolicy="no-referrer"
+                  onError={() =>
+                    setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                  }
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-sm font-bold tracking-tight">{initials}</span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-bold text-base text-[#0E2342] leading-snug truncate">
+                {item.name}
+              </h3>
+              <p className="text-xs text-slate-600 truncate">{item.role}</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {item.city} · {item.date}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <p className="text-xs font-medium text-[#008C5A] truncate">
+              {item.loanContext}
+            </p>
+            <div
+              className="flex items-center gap-0.5 shrink-0"
+              aria-label={`${item.rating} sur 5`}
+            >
+              {Array.from({ length: item.rating }).map((_, idx) => (
+                <Star
+                  key={idx}
+                  className="w-3.5 h-3.5 text-[#00B67A] fill-[#00B67A]"
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-700 leading-relaxed">« {item.quote} »</p>
+        </div>
+
+        <p className="mt-5 pt-4 border-t border-slate-100 text-xs font-medium text-slate-600">
+          {item.outcome}
+        </p>
+      </article>
+    );
+  };
 
   return (
-    <section id="avis" className="py-20 sm:py-24 bg-[#F6F9FC] border-y border-slate-200/70">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      id="avis"
+      aria-labelledby="avis-clients-heading"
+      className="py-16 sm:py-24 bg-[#F6F9FC] border-y border-slate-200/70"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <ScrollReveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-xl">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#009963] mb-2">
-                Retours vérifiés
+                Retours d’expérience clients · {TESTIMONIALS.length} avis vérifiés
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
-                Particuliers, investisseurs et dirigeants accompagnés partout en France
+              <h2
+                id="avis-clients-heading"
+                className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance"
+              >
+                Ils ont financé leurs projets de 2 400 € à 4,2 M€ avec CREDITPRET-COURTAGE
               </h2>
             </div>
 
             {/* Clean unboxed rating summary */}
-            <div className="flex items-center gap-3 text-sm text-[#0B192C]">
-              <div className="flex items-center gap-0.5" aria-label="Note de 4,8 sur 5">
+            <div className="flex items-center gap-3 text-sm text-[#0B192C] shrink-0">
+              <div className="flex items-center gap-0.5" aria-label="Note de 4,9 sur 5">
                 {[0, 1, 2, 3, 4].map((idx) => (
                   <span
                     key={idx}
@@ -33,71 +222,187 @@ export const TestimonialsSection: React.FC = () => {
                 ))}
               </div>
               <div className="leading-tight">
-                <span className="font-bold tabular-nums">4,8 / 5</span>
-                <span className="text-slate-500 ml-1.5">Avis vérifiés · 500 € à 5 M€</span>
+                <span className="font-bold tabular-nums">4,9 / 5</span>
+                <span className="text-slate-500 ml-1.5 tabular-nums">
+                  ({TESTIMONIALS.length} avis)
+                </span>
               </div>
             </div>
           </div>
         </ScrollReveal>
 
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((item) => {
-            const initials = item.name
-              .split(' ')
-              .map((n) => n[0])
-              .join('');
-
-            return (
-              <StaggerItem key={item.id} className="h-full">
-                <article
-                  className="h-full bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between"
+        {/* Controls Bar: Category Filter + Carousel / Grid Mode Switcher */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filtrer les témoignages par catégorie"
+            className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1 bg-white border border-slate-200 rounded-xl w-full md:w-auto"
+          >
+            {CATEGORY_FILTERS.map((tab) => {
+              const active = categoryFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={active}
+                  type="button"
+                  onClick={() => setCategoryFilter(tab.id)}
+                  className={`min-h-[40px] px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#0B192C] text-white'
+                      : 'text-slate-600 hover:text-[#0B192C]'
+                  }`}
                 >
-                <div>
-                  <div className="flex items-center gap-3.5 mb-4">
-                    <div className="w-12 h-12 rounded-full overflow-hidden bg-[#E8FAF3] flex items-center justify-center shrink-0">
-                      {!failedImages[item.id] ? (
-                        <img
-                          src={item.avatar}
-                          alt={`Portrait de ${item.name}`}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImages((prev) => ({ ...prev, [item.id]: true }))
-                          }
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-sm font-bold text-[#0E2342]">
-                          {initials}
-                        </span>
-                      )}
+                  {tab.label} ({tab.count})
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-xl w-full md:w-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode('carousel')}
+              className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                viewMode === 'carousel'
+                  ? 'bg-[#E8FAF3] text-[#0B192C]'
+                  : 'text-slate-600 hover:text-[#0B192C]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Mode carrousel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[#E8FAF3] text-[#0B192C]'
+                  : 'text-slate-600 hover:text-[#0B192C]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Tout afficher ({filteredTestimonials.length})</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Carousel Mode */}
+        {viewMode === 'carousel' ? (
+          <div className="space-y-6">
+            <div className="relative overflow-hidden">
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={`${categoryFilter}-${slidesPerView}-${safePageIndex}`}
+                  custom={direction}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.18}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -50 || info.velocity.x < -300) {
+                      goNext();
+                    } else if (info.offset.x > 50 || info.velocity.x > 300) {
+                      goPrev();
+                    }
+                  }}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 cursor-grab active:cursor-grabbing"
+                >
+                  {currentSlice.map((item) => (
+                    <div key={item.id} className="h-full">
+                      {renderCard(item)}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-base text-[#0E2342] leading-snug">
-                        {item.name}
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        {item.city} · {item.date}
-                      </p>
-                    </div>
-                  </div>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
+            </div>
 
-                  <p className="text-xs font-medium text-[#008C5A] mb-3">
-                    {item.loanContext}
-                  </p>
+            {/* Carousel Controls: Prev/Next, Progress Bars, Autoplay & Counter */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Témoignage précédent"
+                  className="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:border-[#0B192C] text-[#0B192C] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Témoignage suivant"
+                  className="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:border-[#0B192C] text-[#0B192C] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAutoPlay((prev) => !prev)}
+                  aria-label={
+                    isAutoPlay
+                      ? 'Mettre le défilement en pause'
+                      : 'Reprendre le défilement automatique'
+                  }
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                >
+                  {isAutoPlay ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Lecture auto</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    « {item.quote} »
-                  </p>
-                </div>
+              {/* Interactive Slide Indicators */}
+              <div className="flex items-center gap-2 flex-wrap justify-center">
+                {Array.from({ length: totalPages }).map((_, idx) => {
+                  const active = idx === safePageIndex;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setDirection(idx >= safePageIndex ? 1 : -1);
+                        setPageIndex(idx);
+                      }}
+                      aria-label={`Afficher le groupe d’avis ${idx + 1} sur ${totalPages}`}
+                      aria-current={active ? 'true' : undefined}
+                      className={`h-2.5 rounded-full transition-all duration-200 cursor-pointer ${
+                        active
+                          ? 'w-8 bg-[#00C881]'
+                          : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
 
-                <p className="mt-5 pt-4 border-t border-slate-100 text-xs font-medium text-slate-600">
-                  {item.outcome}
-                </p>
-                </article>
+              <span className="text-xs font-mono font-semibold text-slate-600 tabular-nums">
+                {String(safePageIndex + 1).padStart(2, '0')} /{' '}
+                {String(totalPages).padStart(2, '0')}
+              </span>
+            </div>
+          </div>
+        ) : (
+          /* Full Grid Mode */
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredTestimonials.map((item) => (
+              <StaggerItem key={item.id} className="h-full">
+                {renderCard(item)}
               </StaggerItem>
-            );
-          })}
-        </StaggerGrid>
+            ))}
+          </StaggerGrid>
+        )}
       </div>
     </section>
   );

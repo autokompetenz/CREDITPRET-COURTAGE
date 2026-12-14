@@ -185,7 +185,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen flex flex-col bg-white text-[#0B192C]">
+      <div id="top" className="min-h-screen flex flex-col bg-white text-[#0B192C] overflow-x-clip">
         <Header currentRoute={route} onNavigate={navigate} />
 
         <main className="flex-1">

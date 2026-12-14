@@ -48,8 +48,8 @@ export const TiersSection: React.FC<TiersSectionProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             {/* Editorial Visual with Scroll Parallax */}
             <div className="lg:col-span-4 flex flex-col">
-              <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 flex-1 min-h-[300px]">
-                <ScrollParallaxFrame range={22} className="w-full h-full min-h-[300px]">
+              <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 flex-1 min-h-[220px] lg:min-h-[300px]">
+                <ScrollParallaxFrame range={22} className="w-full h-full min-h-[220px] lg:min-h-[300px]">
                   {!imgFailed ? (
                     <img
                       src="/src/assets/images/finfrog_app_experience_1797270729104.jpg"
@@ -178,7 +178,51 @@ export const TiersSection: React.FC<TiersSectionProps> = ({
             <h2 className="text-2xl font-extrabold text-[#0B192C] mb-6">
               Tableau comparatif des 4 paliers
             </h2>
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+
+            {/* Mobile Cards */}
+            <div className="md:hidden space-y-3">
+              {FINANCING_TIERS.map((tier) => (
+                <div
+                  key={tier.id}
+                  className="bg-[#F7F9FB] rounded-2xl border border-slate-200 p-4 space-y-2.5 text-xs"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-bold text-sm text-[#0B192C]">{tier.label}</span>
+                    <span className="font-semibold text-[#008C5A] tabular-nums">
+                      {tier.subtitle}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70">
+                    <div>
+                      <span className="block text-slate-500">Durées</span>
+                      <span className="font-semibold text-[#0B192C] tabular-nums">
+                        {formatShortDuration(tier.durationsMonths[0])} à{' '}
+                        {formatShortDuration(
+                          tier.durationsMonths[tier.durationsMonths.length - 1]
+                        )}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-500">Taux indicatif</span>
+                      <span className="font-mono font-semibold text-[#0B192C] tabular-nums">
+                        {(tier.nominalRate * 100).toFixed(2).replace('.', ',')} %
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-500">Délai d’étude</span>
+                      <span className="font-medium text-slate-700">{tier.responseDelay}</span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-500">Garantie type</span>
+                      <span className="font-medium text-slate-700">{tier.guaranteeType}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-[#F7F9FB] border-b border-slate-200 text-xs font-semibold text-slate-600">
