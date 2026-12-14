@@ -1,0 +1,6 @@
+{
+  "name": "Finfrog — Mini-prêt instantané en ligne",
+  "description": "Empruntez de 100 € à 600 € en quelques minutes, sans justificatif papier. Remboursement flexible en 3, 4 ou 6 mensualités avec TAEG transparent.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
