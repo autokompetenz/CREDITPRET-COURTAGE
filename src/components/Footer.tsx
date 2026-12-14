@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppRoute, ElanMark } from './Header';
+import { WHATSAPP_URL, WhatsAppIcon } from './WhatsAppButton';
 
 interface FooterProps {
   onNavigate: (route: AppRoute) => void;
@@ -15,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-[#0B192C] text-slate-300 pt-14 pb-10">
+    <footer className="bg-[#0B192C] text-slate-300 pt-14 pb-24 sm:pb-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-white/15 bg-white/[0.04] p-5 mb-12 text-xs sm:text-sm leading-relaxed text-slate-200 space-y-2">
           <p className="font-semibold text-white">
@@ -124,6 +125,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Siège social : 221 Résidence les Jardins Nobled, 62490 Vitry-en-Artois,
               France.
             </p>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#7FFFD0] hover:text-white transition-colors tabular-nums"
+            >
+              <WhatsAppIcon className="w-4 h-4 shrink-0" />
+              <span>WhatsApp : +33 7 57 75 33 57</span>
+            </a>
           </div>
         </div>
 

@@ -25,6 +25,7 @@ import {
   StaggerGrid,
   StaggerItem,
 } from './components/MotionPrimitives';
+import { WhatsAppButton } from './components/WhatsAppButton';
 
 const STORAGE_KEY = 'creditpret_courtage_loans_v1';
 
@@ -179,6 +180,7 @@ export default function App() {
           onCancel={() => navigate('/')}
           onCompleteApplication={handleCompleteApplication}
         />
+        <WhatsAppButton />
       </MotionConfig>
     );
   }
@@ -424,6 +426,7 @@ export default function App() {
         </main>
 
         <Footer onNavigate={navigate} />
+        <WhatsAppButton />
       </div>
     </MotionConfig>
   );

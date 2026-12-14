@@ -273,7 +273,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
       </header>
 
       {/* Main Split Layout */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 sm:py-12">
         {step === 5 && createdRecord ? (
           <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center space-y-6">
             <div className="w-16 h-16 rounded-full bg-[#E8FAF3] text-[#009963] flex items-center justify-center mx-auto">
