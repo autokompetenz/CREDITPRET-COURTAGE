@@ -17,6 +17,10 @@ export interface FinancingTier {
   nominalRate: number;
   responseDelay: string;
   documentationNote: string;
+  eligibleProfiles: string;
+  useCases: string[];
+  requiredDocs: string[];
+  guaranteeType: string;
 }
 
 export interface Installment {
@@ -90,6 +94,18 @@ export const FINANCING_TIERS: FinancingTier[] = [
     nominalRate: 0.068,
     responseDelay: 'Accord sous 24h ouvrées',
     documentationNote: '100 % sans papier via connexion bancaire sécurisée',
+    eligibleProfiles: 'Particuliers majeurs résidant en France, salariés, fonctionnaires, retraités ou indépendants.',
+    useCases: [
+      'Dépense imprévue ou régularisation de trésorerie',
+      'Réparation automobile ou équipement du foyer',
+      'Étalement d’une facture ou avance de frais',
+    ],
+    requiredDocs: [
+      'Pièce d’identité en cours de validité',
+      'Connexion bancaire Open Banking DSP2 (lecture seule)',
+      'RIB nominatif du compte courant français',
+    ],
+    guaranteeType: 'Sans caution ni hypothèque',
   },
   {
     id: 'perso',
@@ -104,7 +120,19 @@ export const FINANCING_TIERS: FinancingTier[] = [
     defaultDuration: 36,
     nominalRate: 0.049,
     responseDelay: 'Réponse de principe immédiate',
-    documentationNote: 'Open Banking + pièce d’identité',
+    documentationNote: 'Open Banking + justificatifs simplifiés',
+    eligibleProfiles: 'Particuliers, professions libérales et dirigeants souhaitant financer un bien ou des travaux.',
+    useCases: [
+      'Achat de véhicule neuf, hybride, électrique ou utilitaire',
+      'Travaux de rénovation énergétique ou extension',
+      'Regroupement de crédits à la consommation',
+    ],
+    requiredDocs: [
+      'Pièce d’identité + justificatif de domicile (< 3 mois)',
+      '3 derniers bulletins de salaire ou 2 derniers bilans',
+      'Dernier avis d’imposition et relevés bancaires',
+    ],
+    guaranteeType: 'Sans garantie réelle',
   },
   {
     id: 'immo',
@@ -119,7 +147,19 @@ export const FINANCING_TIERS: FinancingTier[] = [
     defaultDuration: 180,
     nominalRate: 0.0365,
     responseDelay: 'Étude dédiée sous 48h',
-    documentationNote: 'Conseiller patrimonial dédié & signature sécurisée',
+    documentationNote: 'Montage bancaire multi-établissements & suivi patrimonial',
+    eligibleProfiles: 'Particuliers acquéreurs, investisseurs locatifs, SCI familiales et marchands de biens.',
+    useCases: [
+      'Acquisition résidence principale ou secondaire',
+      'Investissement locatif nu, meublé (LMNP) ou en SCI',
+      'Financement de gros travaux ou soulte patrimoniale',
+    ],
+    requiredDocs: [
+      'Compromis de vente ou devis détaillés',
+      'Justificatifs de revenus et épargne résiduelle',
+      'Tableaux d’amortissement des prêts en cours',
+    ],
+    guaranteeType: 'Caution mutuelle ou sûreté réelle immobilière',
   },
   {
     id: 'corporate',
@@ -135,6 +175,78 @@ export const FINANCING_TIERS: FinancingTier[] = [
     nominalRate: 0.0395,
     responseDelay: 'Comité d’engagement sous 72h',
     documentationNote: 'Structuration sur mesure jusqu’à 5 000 000 €',
+    eligibleProfiles: 'PME, ETI, holdings, foncières, sociétés industrielles et porteurs de grands projets.',
+    useCases: [
+      'Acquisition de locaux commerciaux, entrepôts ou foncier',
+      'Financement d’outillage industriel et lignes de production',
+      'Opération de croissance externe, LBO ou refinancement BFR',
+    ],
+    requiredDocs: [
+      'Extrait Kbis (< 3 mois) et statuts à jour',
+      '3 dernières liasses fiscales + situation intermédiaire',
+      'Prévisionnel d’exploitation et note d’opération',
+    ],
+    guaranteeType: 'Nantissement, hypothèque ou co-garantie publique (type Bpifrance)',
+  },
+];
+
+export const BROKERAGE_PROCESS_STEPS = [
+  {
+    step: '01.',
+    title: 'Simulation & cadrage budgétaire',
+    detail:
+      'Vous définissez le montant (de 500 € à 5 000 000 €) ou votre mensualité cible et vérifiez votre taux d’effort en 30 secondes.',
+  },
+  {
+    step: '02.',
+    title: 'Constitution & audit du dossier',
+    detail:
+      'CREDITPRET-COURTAGE collecte vos données financières (Open Banking DSP2 ou pièces comptables) et vérifie la complétude avant présentation.',
+  },
+  {
+    step: '03.',
+    title: 'Mise en concurrence des partenaires',
+    detail:
+      'Nous sollicitons simultanément nos établissements financiers partenaires pour obtenir les meilleures conditions de taux, durée et garanties.',
+  },
+  {
+    step: '04.',
+    title: 'Offre finale & déblocage des fonds',
+    detail:
+      'Après étude des offres et respect des délais légaux (rétractation ou réflexion), les fonds sont versés directement par l’établissement prêteur.',
+  },
+];
+
+export const BANKING_CRITERIA = [
+  {
+    title: 'Taux d’effort (HCSF / DSCR)',
+    summary:
+      'Pour les particuliers, la norme prudentielle fixe le taux d’endettement à 35 % maximum des revenus nets. Pour les entreprises, les banques analysent le ratio de couverture du service de la dette (EBE / annuités).',
+  },
+  {
+    title: 'Reste à vivre',
+    summary:
+      'Au-delà du pourcentage d’endettement, les établissements évaluent la somme disponible chaque mois après paiement de toutes les charges et mensualités pour couvrir les dépenses courantes du foyer.',
+  },
+  {
+    title: 'Stabilité des revenus & bilans',
+    summary:
+      'Ancienneté professionnelle (CDI confirmé, fonction publique, pension) ou 2 à 3 exercices comptables rentables pour les dirigeants et sociétés sollicitant jusqu’à 5 000 000 €.',
+  },
+  {
+    title: 'Comportement bancaire (3 mois)',
+    summary:
+      'Absence de rejets de prélèvements, de découverts non autorisés répétés et bonne tenue des comptes observés via les relevés ou la connexion Open Banking.',
+  },
+  {
+    title: 'Apport personnel & épargne',
+    summary:
+      'Sur les montants immobiliers ou professionnels élevés, un apport couvrant a minima les frais de dossier et de notaire renforce nettement l’acceptation et optimise le taux obtenu.',
+  },
+  {
+    title: 'Absence d’inscription FICP / FCC',
+    summary:
+      'Tout dossier présenté aux établissements prêteurs suppose l’absence de fichage actif aux incidents de remboursement des crédits (FICP) ou d’interdiction bancaire (FCC).',
   },
 ];
 
@@ -188,9 +300,6 @@ export function getTierForAmount(amount: number): FinancingTier {
   return FINANCING_TIERS[3];
 }
 
-/**
- * Computes exact French annuity amortization from 500 € up to 5 000 000 €.
- */
 export function calculateLoanOffer(
   rawAmount: number,
   durationMonths: number,
@@ -262,15 +371,10 @@ export function calculateLoanOffer(
   };
 }
 
-/**
- * Reverse simulator: given a target monthly payment and duration, computes
- * the maximum financeable capital up to 5 000 000 €.
- */
 export function calculateCapitalFromMonthlyBudget(
   targetMonthlyPayment: number,
   durationMonths: number
 ): { capital: number; simulation: LoanSimulation } {
-  // Determine approximate rate tier iteratively
   let estimatedRate = 0.049;
   for (let iter = 0; iter < 3; iter++) {
     const r = estimatedRate / 12;
@@ -281,7 +385,6 @@ export function calculateCapitalFromMonthlyBudget(
 
   const r = estimatedRate / 12;
   const rawCapital = targetMonthlyPayment * ((1 - Math.pow(1 + r, -durationMonths)) / r);
-  // Round cleanly based on scale
   const roundedCapital =
     rawCapital >= 100_000
       ? Math.round(rawCapital / 1000) * 1000
@@ -309,10 +412,6 @@ export interface EligibilityAssessment {
   explanation: string;
 }
 
-/**
- * 30-second transparent eligibility calculator based on French HCSF (35%) &
- * corporate DSCR rules, scaled up to 5 000 000 €.
- */
 export function evaluateEligibility(params: {
   applicantType: ApplicantType;
   monthlyIncome: number;
@@ -450,7 +549,7 @@ export const TESTIMONIALS: Testimonial[] = [
 
 export interface FaqItem {
   id: string;
-  category: 'Montants & Paliers' | 'Éligibilité' | 'Souscription' | 'Remboursement';
+  category: 'Montants & Paliers' | 'Éligibilité' | 'Souscription' | 'Remboursement' | 'Courtage & Loi';
   question: string;
   answer: string;
 }
@@ -471,24 +570,73 @@ export const FAQ_ITEMS: FaqItem[] = [
       "Plutôt que de deviner combien emprunter, vous indiquez simplement la mensualité maximale qui respecte votre budget (par exemple 180 €/mois ou 4 500 €/mois). CREDITPRET-COURTAGE calcule instantanément le capital maximal finançable sur la durée choisie.",
   },
   {
+    id: 'tier-3',
+    category: 'Montants & Paliers',
+    question: 'Quels types de projets professionnels peuvent être financés jusqu’à 5 000 000 € ?',
+    answer:
+      "Nous accompagnons les PME, ETI, professions libérales, SCI et holdings pour l'achat de locaux commerciaux ou entrepôts, le renouvellement d'outils industriels, l'acquisition de fonds de commerce, les opérations de croissance externe et le financement du besoin en fonds de roulement (BFR).",
+  },
+  {
     id: 'elig-1',
     category: 'Éligibilité',
     question: 'Le test d’éligibilité en 30 secondes impacte-t-il mon dossier bancaire ?',
     answer:
-      "Non. Le test calcule votre taux d'effort prévisionnel (selon les règles HCSF pour les particuliers ou la capacité d'autofinancement pour les entreprises) de manière totalement anonyme et sans interrogation de fichier bancaire.",
+      "Non. Le test calcule votre taux d'effort prévisionnel (selon les règles HCSF à 35 % pour les particuliers ou la capacité d'autofinancement pour les entreprises) de manière totalement locale et sans interrogation de fichier bancaire.",
+  },
+  {
+    id: 'elig-2',
+    category: 'Éligibilité',
+    question: 'Puis-je obtenir un financement si je suis inscrit(e) au FICP ou en CDD ?',
+    answer:
+      "Une inscription active au FICP empêche généralement l'octroi d'un nouveau crédit auprès des établissements bancaires partenaires. En revanche, les salariés en CDD, intérimaires, indépendants et dirigeants sont éligibles dès lors que la continuité des revenus sur la durée du prêt est démontrée.",
   },
   {
     id: 'sous-1',
     category: 'Souscription',
     question: 'Comment fonctionne la vérification bancaire Open Banking DSP2 ?',
     answer:
-      "Elle s'effectue en lecture seule via votre banque (ou Qonto/Shine pour les professionnels). Cela évite de scanner vos relevés bancaires tout en garantissant une confidentialité totale grâce au chiffrement TLS 256 bits.",
+      "Elle s'effectue en lecture seule via votre banque (ou Qonto pour les comptes professionnels). Cela évite de scanner vos relevés bancaires pour les petits montants tout en garantissant une confidentialité totale grâce au chiffrement TLS 256 bits.",
+  },
+  {
+    id: 'sous-2',
+    category: 'Souscription',
+    question: 'Quels sont les délais légaux de rétractation ou de réflexion ?',
+    answer:
+      "Pour les crédits à la consommation (Loi Lagarde), vous bénéficiez d'un délai légal de rétractation de 14 jours calendaires après signature de l'offre. Pour un crédit immobilier (Loi Scrivener), un délai légal de réflexion de 10 jours francs s'applique avant toute acceptation définitive.",
   },
   {
     id: 'remb-1',
     category: 'Remboursement',
     question: 'Puis-je modifier ma date de prélèvement ou rembourser par anticipation ?',
     answer:
-      "Oui. Vous pouvez choisir votre jour de prélèvement (1er, 5, 10, 15 ou 28) et effectuer un remboursement anticipé à tout moment selon les conditions prévues dans votre contrat.",
+      "Oui. Vous pouvez choisir votre jour de prélèvement (1er, 5, 10, 15 ou 28) et effectuer un remboursement anticipé à tout moment. Pour les crédits à la consommation inférieurs à 10 000 €, aucune indemnité de remboursement anticipé n'est facturée.",
+  },
+  {
+    id: 'remb-2',
+    category: 'Remboursement',
+    question: 'Quelle est la différence entre taux nominal (débiteur) et TAEG fixe ?',
+    answer:
+      "Le taux débiteur sert uniquement à calculer les intérêts sur le capital restant dû. Le TAEG (Taux Annuel Effectif Global) inclut en plus les éventuels frais de dossier ou commissions obligatoires afin de vous permettre de comparer objectivement deux offres de crédit.",
+  },
+  {
+    id: 'loi-1',
+    category: 'Courtage & Loi',
+    question: 'Dois-je verser des frais avant l’obtention de mon prêt ?',
+    answer:
+      "Jamais. Conformément à l'article L.519-6 du Code monétaire et financier : « Aucun versement, de quelque nature que ce soit, ne peut être exigé d'un particulier, avant l'obtention d'un ou plusieurs prêts d'argent. »",
+  },
+  {
+    id: 'loi-2',
+    category: 'Courtage & Loi',
+    question: 'CREDITPRET-COURTAGE propose-t-il des contrats d’assurance ou de retraite ?',
+    answer:
+      "Non. Conformément à son objet social immatriculé au RCS d'Arras (850 981 929), CREDITPRET-COURTAGE exerce exclusivement l'activité de courtier en opérations de banque et services de paiement et activités connexes de services financiers, hors assurances et caisses de retraite.",
+  },
+  {
+    id: 'loi-3',
+    category: 'Courtage & Loi',
+    question: 'Comment vérifier l’immatriculation officielle de CREDITPRET-COURTAGE ?',
+    answer:
+      "Vous pouvez contrôler l'extrait Kbis à jour de CREDITPRET-COURTAGE (SASU au capital de 1 000 €, siège à Vitry-en-Artois, présidée par Christian MONIEZ) directement sur Infogreffe (https://controle.infogreffe.fr/controle) grâce au code de vérification gNlJeavQ2O.",
   },
 ];

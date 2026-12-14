@@ -331,9 +331,29 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-10 items-start">
+            {/* Compact Mobile Summary Bar */}
+            <div className="lg:hidden rounded-2xl bg-[#0B192C] text-white p-4 flex items-center justify-between gap-4">
+              <div>
+                <span className="block text-[11px] text-[#7FFFD0] font-medium">
+                  {tier.label} · {formatShortDuration(durationMonths)}
+                </span>
+                <span className="text-xl font-extrabold text-white tabular-nums">
+                  {formatEuro(amount, 0)}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="block text-[11px] text-slate-400">
+                  TAEG {simulation.taeg.toFixed(2).replace('.', ',')} %
+                </span>
+                <span className="text-base font-bold text-[#00C881] tabular-nums">
+                  {formatEuro(simulation.monthlyPayment)} / mois
+                </span>
+              </div>
+            </div>
+
             {/* Left 7 Columns: Step Form */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-8">
               {step === 1 && (
                 <div className="space-y-6">
                   <div>
@@ -841,8 +861,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
               )}
             </div>
 
-            {/* Right 5 Columns: Sticky Permanent Summary */}
-            <aside className="lg:col-span-5 lg:sticky lg:top-32 bg-[#0B192C] text-white rounded-2xl p-6 sm:p-8 space-y-6">
+            {/* Right 5 Columns: Sticky Permanent Summary (Desktop) */}
+            <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-32 bg-[#0B192C] text-white rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-white/15">
                 <p className="text-xs font-semibold text-[#7FFFD0]">
                   Récapitulatif permanent

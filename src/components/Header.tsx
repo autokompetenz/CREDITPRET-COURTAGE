@@ -56,14 +56,14 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single-element Brand Wordmark */}
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, '/')}
-          className="flex items-center gap-2.5 text-base sm:text-lg font-extrabold tracking-tight text-[#0B192C] whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 sm:gap-2.5 text-sm sm:text-lg font-extrabold tracking-tight text-[#0B192C] whitespace-nowrap shrink-0"
         >
-          <ElanMark className="w-8 h-8 shrink-0" />
+          <ElanMark className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
           <span>CREDITPRET-COURTAGE</span>
         </a>
 

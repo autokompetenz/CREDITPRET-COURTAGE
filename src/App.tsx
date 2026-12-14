@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, ShieldCheck, Star } from 'lucide-react';
 import {
+  BROKERAGE_PROCESS_STEPS,
   DebitDay,
   FinancingTier,
   LoanApplicationRecord,
@@ -167,28 +168,28 @@ export default function App() {
             {/* Home Page: Hero + Dual-Mode Simulator */}
             <section
               id="simulateur"
-              className="relative pt-10 pb-16 sm:pt-14 sm:pb-20 overflow-hidden bg-gradient-to-b from-[#F4FBF8] via-white to-white"
+              className="relative pt-8 pb-14 sm:pt-14 sm:pb-20 overflow-hidden bg-gradient-to-b from-[#F4FBF8] via-white to-white"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                  {/* Left Hero Narrative */}
-                  <div className="lg:col-span-6 space-y-6 pt-2">
-                    <p className="text-sm font-medium text-slate-600">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  {/* Block A: Hero Narrative (Mobile 1st, Desktop Top-Left) */}
+                  <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 space-y-5 pt-1 sm:pt-2">
+                    <p className="text-xs sm:text-sm font-medium text-slate-600">
                       Courtier en opérations de banque · RCS Arras 850 981 929 · De 500 € à 5 000 000 €
                     </p>
 
-                    <h1 className="text-[clamp(2.25rem,4vw,3.55rem)] font-extrabold text-[#0B192C] leading-[1.08] tracking-tight text-balance">
+                    <h1 className="text-[clamp(1.95rem,4vw,3.5rem)] font-extrabold text-[#0B192C] leading-[1.08] tracking-tight text-balance">
                       Votre courtier en financement, de 500 € à 5 millions d’euros.
                     </h1>
 
-                    <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                    <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-xl">
                       CREDITPRET-COURTAGE met en relation particuliers, investisseurs et
                       dirigeants avec les meilleurs établissements financiers partenaires.
                       Simulez selon le montant ou votre mensualité idéale en toute
                       transparence.
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-700 pt-1">
+                    <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-700 pt-0.5">
                       <span className="inline-flex items-center gap-1.5 font-medium">
                         <Star
                           className="w-4 h-4 text-[#00B67A] fill-[#00B67A]"
@@ -217,31 +218,10 @@ export default function App() {
                         <span>SAS immatriculée depuis 2019</span>
                       </span>
                     </div>
-
-                    {/* Editorial Hero Visual */}
-                    <div className="pt-2">
-                      <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[16/10] max-w-xl">
-                        {!heroImgFailed ? (
-                          <img
-                            src="/src/assets/images/finfrog_hero_lifestyle_1797270727091.jpg"
-                            alt="Cliente CREDITPRET-COURTAGE consultant sa simulation de financement en ligne"
-                            referrerPolicy="no-referrer"
-                            onError={() => setHeroImgFailed(true)}
-                            className="w-full h-full object-cover object-center"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#E8FAF3] to-slate-100 p-6">
-                            <p className="text-sm font-semibold text-[#0B192C]">
-                              Votre financement personnel ou professionnel géré en ligne
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
                   </div>
 
-                  {/* Right Focal Anchor: Dual-Mode Simulator */}
-                  <div className="lg:col-span-6">
+                  {/* Block B: Dual-Mode Simulator (Mobile 2nd above photo, Desktop Right) */}
+                  <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2">
                     <LoanSimulator
                       amount={amount}
                       durationMonths={durationMonths}
@@ -252,6 +232,27 @@ export default function App() {
                       onDebitDayChange={setDebitDay}
                       onStartApplication={handleStartApplication}
                     />
+                  </div>
+
+                  {/* Block C: Editorial Hero Visual (Mobile 3rd below simulator, Desktop Bottom-Left) */}
+                  <div className="lg:col-span-6 lg:col-start-1 lg:row-start-2">
+                    <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[16/10] max-w-xl">
+                      {!heroImgFailed ? (
+                        <img
+                          src="/src/assets/images/finfrog_hero_lifestyle_1797270727091.jpg"
+                          alt="Cliente CREDITPRET-COURTAGE consultant sa simulation de financement en ligne"
+                          referrerPolicy="no-referrer"
+                          onError={() => setHeroImgFailed(true)}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#E8FAF3] to-slate-100 p-6">
+                          <p className="text-sm font-semibold text-[#0B192C]">
+                            Votre financement personnel ou professionnel géré en ligne
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -289,6 +290,49 @@ export default function App() {
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
                     </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* How Brokerage Works: 4-Step Process */}
+            <section className="py-14 sm:py-16 bg-[#F7F9FB] border-t border-slate-200/70">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                  <div className="max-w-2xl">
+                    <p className="text-sm font-semibold text-[#009963] mb-1.5">
+                      Méthode CREDITPRET-COURTAGE
+                    </p>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight">
+                      Comment nous obtenons votre financement en 4 étapes
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleStartApplication()}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0B192C] bg-[#00C881] hover:bg-[#00B67A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
+                  >
+                    <span>Démarrer mon dossier</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {BROKERAGE_PROCESS_STEPS.map((item) => (
+                    <div
+                      key={item.step}
+                      className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5"
+                    >
+                      <span className="font-mono text-lg font-bold text-[#009963] tabular-nums block">
+                        {item.step}
+                      </span>
+                      <h3 className="text-base font-bold text-[#0B192C]">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
                   ))}
                 </div>
               </div>
