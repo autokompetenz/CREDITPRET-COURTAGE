@@ -22,6 +22,17 @@
     outline: 2px solid #00B67A;
     outline-offset: 2px;
   }
+
+  [dir="rtl"] {
+    font-family: "Heebo", var(--font-sans);
+  }
+
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] h4 {
+    font-family: "Heebo", var(--font-display);
+  }
 }
 
 .tabular-nums {

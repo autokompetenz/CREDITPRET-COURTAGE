@@ -4,10 +4,9 @@ import {
   ApplicantType,
   BANKING_CRITERIA,
   evaluateEligibility,
-  formatEuro,
-  formatShortDuration,
 } from '../data/loanData';
 import { ScrollReveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface EligibilitySectionProps {
   currentAmount: number;
@@ -22,10 +21,16 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
   onApplyRecommendation,
   onStartApplication,
 }) => {
+  const { t, formatCurrency, formatNumber } = useLanguage();
   const [applicantType, setApplicantType] = useState<ApplicantType>('particulier');
   const [monthlyIncome, setMonthlyIncome] = useState<number>(3600);
   const [monthlyCharges, setMonthlyCharges] = useState<number>(650);
   const [downPayment, setDownPayment] = useState<number>(0);
+
+  const fmtShort = (months: number) =>
+    months >= 24 && months % 12 === 0
+      ? `${months / 12} ${t.simulator.yearsShort}`
+      : `${months} ${t.simulator.monthsShort}`;
 
   const assessment = evaluateEligibility({
     applicantType,
@@ -57,14 +62,13 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
           <ScrollReveal yOffset={18}>
             <div className="max-w-2xl mb-10">
               <p className="text-sm font-semibold text-[#009963] mb-2">
-                Test d’éligibilité en 30 secondes
+                {t.eligibility.kicker}
               </p>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
-                Vérifiez votre capacité de financement avant de déposer un dossier
+                {t.eligibility.title}
               </h1>
               <p className="text-slate-600 text-base mt-3 leading-relaxed">
-                Renseignez ces trois paramètres pour connaître immédiatement votre taux
-                d’effort prévisionnel et l’enveloppe maximale accessible jusqu’à 5 000 000 €.
+                {t.eligibility.subtitle}
               </p>
             </div>
           </ScrollReveal>
@@ -74,14 +78,14 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
             <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
               <div>
                 <span className="block text-sm font-bold text-[#0B192C] mb-2.5">
-                  01. Vous empruntez en tant que
+                  {t.eligibility.q1Label}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {(
                     [
-                      { id: 'particulier', label: 'Particulier' },
-                      { id: 'patrimoine', label: 'Investisseur / SCI' },
-                      { id: 'entreprise', label: 'Entreprise / Dirigeant' },
+                      { id: 'particulier', label: t.eligibility.profileParticulier },
+                      { id: 'patrimoine', label: t.eligibility.profilePatrimoine },
+                      { id: 'entreprise', label: t.eligibility.profileEntreprise },
                     ] as const
                   ).map((item) => {
                     const active = applicantType === item.id;
@@ -110,8 +114,8 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                     className="block text-sm font-bold text-[#0B192C] mb-1.5"
                   >
                     {applicantType === 'entreprise'
-                      ? '02. EBE / Capacité mensuelle (€)'
-                      : '02. Revenus mensuels nets (€)'}
+                      ? t.eligibility.q2Ebe
+                      : t.eligibility.q2Income}
                   </label>
                   <input
                     id="elig-income"
@@ -129,7 +133,7 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                     htmlFor="elig-charges"
                     className="block text-sm font-bold text-[#0B192C] mb-1.5"
                   >
-                    Crédits ou loyers en cours (€ / mois)
+                    {t.eligibility.chargesLabel}
                   </label>
                   <input
                     id="elig-charges"
@@ -149,11 +153,11 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                     htmlFor="elig-downpayment"
                     className="text-sm font-bold text-[#0B192C]"
                   >
-                    03. Apport personnel mobilisable (€)
+                    {t.eligibility.q3Label}
                   </label>
                   <span className="text-xs text-slate-500">
-                    Projet simulé : {formatEuro(currentAmount, 0)} sur{' '}
-                    {formatShortDuration(currentDuration)}
+                    {t.eligibility.simulatedProject} : {formatCurrency(currentAmount, 0)}{' '}
+                    {t.catalog.onLabel} {fmtShort(currentDuration)}
                   </span>
                 </div>
                 <input
@@ -179,15 +183,19 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                   )}
                   <span>
                     {assessment.status === 'favorable'
-                      ? 'Capacité validée'
+                      ? t.eligibility.statusFavorable
                       : assessment.status === 'ajustement'
-                        ? 'Ajustement recommandé'
-                        : 'Plafond prudentiel atteint'}
+                        ? t.eligibility.statusAdjustment
+                        : t.eligibility.statusInsufficient}
                   </span>
                 </div>
 
                 <h2 className="text-xl font-bold leading-snug text-white">
-                  {assessment.headline}
+                  {assessment.status === 'favorable'
+                    ? t.eligibility.headlineFavorable
+                    : assessment.status === 'ajustement'
+                      ? t.eligibility.headlineAdjustment
+                      : t.eligibility.headlineInsufficient}
                 </h2>
 
                 <p className="text-sm text-slate-300 leading-relaxed mt-3">
@@ -196,15 +204,15 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
 
                 <dl className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-white/15">
                   <div>
-                    <dt className="text-xs text-slate-400">Taux d’effort estimé</dt>
+                    <dt className="text-xs text-slate-400">{t.eligibility.debtRatioLabel}</dt>
                     <dd className="text-2xl font-extrabold text-white tabular-nums mt-0.5">
-                      {assessment.debtRatioPercent.toFixed(1).replace('.', ',')} %
+                      {formatNumber(assessment.debtRatioPercent, 1)} %
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-400">Enveloppe max. estimée</dt>
+                    <dt className="text-xs text-slate-400">{t.eligibility.maxEstimateLabel}</dt>
                     <dd className="text-xl sm:text-2xl font-extrabold text-[#00C881] tabular-nums mt-0.5">
-                      {formatEuro(assessment.maxCapitalEstimate, 0)}
+                      {formatCurrency(assessment.maxCapitalEstimate, 0)}
                     </dd>
                   </div>
                 </dl>
@@ -213,7 +221,7 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                   <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 tabular-nums">
                     <span>0 %</span>
                     <span>
-                      Seuil de référence : {applicantType === 'entreprise' ? '45 %' : '35 %'}
+                      {t.eligibility.refThreshold} : {applicantType === 'entreprise' ? '45 %' : '35 %'}
                     </span>
                     <span>60 %+</span>
                   </div>
@@ -247,8 +255,9 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                       }
                       className="w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors cursor-pointer"
                     >
-                      Simuler {formatEuro(assessment.maxCapitalEstimate, 0)} sur{' '}
-                      {formatShortDuration(currentDuration)}
+                      {t.eligibility.applyRecBtn}{' '}
+                      {formatCurrency(assessment.maxCapitalEstimate, 0)}{' '}
+                      {t.catalog.onLabel} {fmtShort(currentDuration)}
                     </button>
                   )}
 
@@ -257,8 +266,10 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
                   onClick={() => onStartApplication(currentAmount, currentDuration)}
                   className="w-full py-3.5 px-5 rounded-xl bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] text-sm font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Déposer mon dossier ({formatEuro(currentAmount, 0)})</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
+                  <span>
+                    {t.eligibility.submitBtn} ({formatCurrency(currentAmount, 0)})
+                  </span>
+                  <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
                 </button>
               </div>
             </div>
@@ -270,11 +281,10 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
           <ScrollReveal>
             <div className="max-w-2xl mb-8">
               <h2 className="text-2xl font-extrabold text-[#0B192C]">
-                Les 6 critères étudiés par les établissements financiers
+                {t.eligibility.criteriaTitle}
               </h2>
               <p className="text-sm sm:text-base text-slate-600 mt-2">
-                Avant de transmettre votre dossier, CREDITPRET-COURTAGE analyse ces
-                paramètres afin de maximiser vos chances d’accord.
+                {t.eligibility.criteriaSubtitle}
               </p>
             </div>
           </ScrollReveal>
@@ -305,22 +315,15 @@ export const EligibilitySection: React.FC<EligibilitySectionProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed">
               <div>
                 <h3 className="font-bold text-[#0B192C] mb-1">
-                  Crédit à la consommation (Loi Lagarde)
+                  {t.eligibility.lagardeTitle}
                 </h3>
-                <p>
-                  Vous recevez une fiche d’informations précontractuelles (FIPEN) avant
-                  signature et disposez d’un délai légal de rétractation de 14 jours
-                  calendaires après acceptation.
-                </p>
+                <p>{t.eligibility.lagardeBody}</p>
               </div>
               <div>
                 <h3 className="font-bold text-[#0B192C] mb-1">
-                  Crédit immobilier (Loi Scrivener)
+                  {t.eligibility.scrivenerTitle}
                 </h3>
-                <p>
-                  Toute offre de prêt immobilier est accompagnée d’une fiche FISE et soumise
-                  à un délai obligatoire de réflexion de 10 jours francs avant signature.
-                </p>
+                <p>{t.eligibility.scrivenerBody}</p>
               </div>
             </div>
           </div>

@@ -16,11 +16,9 @@ import {
   MAX_LOAN_AMOUNT,
   MIN_LOAN_AMOUNT,
   calculateCapitalFromMonthlyBudget,
-  formatDurationLabel,
-  formatEuro,
-  formatShortDuration,
   getTierForAmount,
 } from '../data/loanData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface LoanSimulatorProps {
   amount: number;
@@ -47,10 +45,27 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
   onDebitDayChange,
   onStartApplication,
 }) => {
+  const { t, meta, formatCurrency, formatNumber } = useLanguage();
   const [mode, setMode] = useState<SimulatorMode>('amount');
   const [monthlyBudget, setMonthlyBudget] = useState<number>(450);
   const [budgetDuration, setBudgetDuration] = useState<number>(36);
   const [showSchedule, setShowSchedule] = useState(false);
+
+  const fmtShort = (months: number) =>
+    months >= 24 && months % 12 === 0
+      ? `${months / 12} ${t.simulator.yearsShort}`
+      : `${months} ${t.simulator.monthsShort}`;
+
+  const fmtDuration = (months: number) =>
+    months >= 12 && months % 12 === 0
+      ? `${months / 12} ${t.simulator.yearsShort} (${months} ${t.simulator.monthsShort})`
+      : `${months} ${t.simulator.monthsShort}`;
+
+  const tierName = (id: FinancingTier['id'], fallback: string) =>
+    t.simulator.tierNames[id] ?? fallback;
+
+  const tierDelay = (id: FinancingTier['id'], fallback: string) =>
+    t.simulator.tierDelays[id] ?? fallback;
 
   const activeTier: FinancingTier = getTierForAmount(amount);
   const sliderProgress =
@@ -91,7 +106,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
       {/* Dual-mode Segmented Switcher */}
       <div
         role="tablist"
-        aria-label="Mode de simulation"
+        aria-label={t.simulator.modeAriaLabel}
         className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-5 sm:mb-6"
       >
         <button
@@ -105,7 +120,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
               : 'text-slate-600 hover:text-[#0B192C]'
           }`}
         >
-          Par montant
+          {t.simulator.byAmount}
         </button>
         <button
           role="tab"
@@ -118,7 +133,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
               : 'text-slate-600 hover:text-[#0B192C]'
           }`}
         >
-          Par mensualité
+          {t.simulator.byMonthly}
         </button>
       </div>
 
@@ -128,9 +143,9 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
           <div className="mb-5">
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-xs font-medium text-slate-500">
-                Palier de financement
+                {t.simulator.tierLabel}
               </span>
-              <span className="text-xs font-medium text-slate-500 tabular-nums">
+              <span className="text-xs font-medium text-slate-500 tabular-nums" dir="ltr">
                 500 € – 5 000 000 €
               </span>
             </div>
@@ -142,17 +157,17 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                     key={tier.id}
                     type="button"
                     onClick={() => handleTierSelect(tier)}
-                    className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                    className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-start transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-[#00C881] bg-[#E8FAF3] text-[#0B192C]'
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                     }`}
                   >
-                    <span className="block text-[11px] font-bold truncate">
+                    <span className="block text-[11px] font-bold truncate" dir="ltr">
                       {tier.subtitle}
                     </span>
                     <span className="block text-[10px] text-slate-500 truncate mt-0.5">
-                      {tier.label}
+                      {tierName(tier.id, tier.label)}
                     </span>
                   </button>
                 );
@@ -167,16 +182,16 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                 htmlFor="loan-amount-input"
                 className="text-sm font-medium text-slate-700"
               >
-                Montant souhaité
+                {t.simulator.amountDesired}
               </label>
-              <div className="flex items-center border border-slate-300 focus-within:border-[#00C881] rounded-xl px-3 py-1.5 bg-[#F8FAFC]">
+              <div className="flex items-center border border-slate-300 focus-within:border-[#00C881] rounded-xl px-3 py-1.5 bg-[#F8FAFC]" dir="ltr">
                 <input
                   id="loan-amount-input"
                   type="text"
                   inputMode="numeric"
-                  value={amount.toLocaleString('fr-FR')}
+                  value={amount.toLocaleString(meta.intlLocale)}
                   onChange={(e) => handleDirectAmountInput(e.target.value)}
-                  aria-label="Saisir un montant exact entre 500 et 5 000 000 euros"
+                  aria-label={t.simulator.amountDesired}
                   className="w-32 sm:w-36 text-right text-lg sm:text-2xl font-extrabold text-[#0B192C] bg-transparent focus:outline-none tabular-nums"
                 />
                 <span className="ml-1.5 text-base sm:text-lg font-bold text-slate-500">
@@ -231,10 +246,10 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
           <div className="mt-5 sm:mt-6">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-slate-700">
-                Durée de remboursement
+                {t.simulator.durationLabel}
               </span>
               <span className="text-xs text-slate-500">
-                {formatDurationLabel(durationMonths)}
+                {fmtDuration(durationMonths)}
               </span>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
@@ -251,7 +266,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    {formatShortDuration(months)}
+                    {fmtShort(months)}
                   </button>
                 );
               })}
@@ -267,14 +282,14 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                 htmlFor="monthly-budget-input"
                 className="text-sm font-medium text-slate-700"
               >
-                Votre mensualité idéale
+                {t.simulator.monthlyIdeal}
               </label>
-              <div className="flex items-center border border-slate-300 focus-within:border-[#00C881] rounded-xl px-3 py-1.5 bg-[#F8FAFC]">
+              <div className="flex items-center border border-slate-300 focus-within:border-[#00C881] rounded-xl px-3 py-1.5 bg-[#F8FAFC]" dir="ltr">
                 <input
                   id="monthly-budget-input"
                   type="text"
                   inputMode="numeric"
-                  value={monthlyBudget.toLocaleString('fr-FR')}
+                  value={monthlyBudget.toLocaleString(meta.intlLocale)}
                   onChange={(e) => {
                     const cleaned = e.target.value.replace(/[^\d]/g, '');
                     const val = cleaned
@@ -285,7 +300,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                   className="w-24 sm:w-28 text-right text-lg sm:text-xl font-extrabold text-[#0B192C] bg-transparent focus:outline-none tabular-nums"
                 />
                 <span className="ml-1.5 text-xs sm:text-sm font-semibold text-slate-500 whitespace-nowrap">
-                  € / mois
+                  €
                 </span>
               </div>
             </div>
@@ -310,7 +325,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
 
           <div>
             <span className="block text-sm font-medium text-slate-700 mb-2">
-              Durée souhaitée
+              {t.simulator.durationDesired}
             </span>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
               {ALL_ALLOWED_DURATIONS.filter((d) => d >= 12).map((months) => (
@@ -324,7 +339,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                       : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                   }`}
                 >
-                  {formatShortDuration(months)}
+                  {fmtShort(months)}
                 </button>
               ))}
             </div>
@@ -333,14 +348,14 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
           <div className="rounded-xl bg-[#E8FAF3] border border-[#00C881] p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div>
               <span className="block text-xs font-medium text-[#0B192C]/75">
-                Capital maximal finançable
+                {t.simulator.maxCapital}
               </span>
               <span className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tabular-nums">
-                {formatEuro(reverseResult.capital, 0)}
+                {formatCurrency(reverseResult.capital, 0)}
               </span>
             </div>
-            <span className="text-xs font-semibold text-[#008C5A] text-right">
-              {reverseResult.simulation.tier.label}
+            <span className="text-xs font-semibold text-[#008C5A] text-end">
+              {tierName(reverseResult.simulation.tier.id, reverseResult.simulation.tier.label)}
             </span>
           </div>
         </div>
@@ -350,7 +365,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
       <div className="mt-5">
         <span className="text-xs font-medium text-slate-600 flex items-center gap-1.5 mb-2">
           <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          Jour de prélèvement souhaité
+          {t.simulator.debitDayLabel}
         </span>
         <div className="grid grid-cols-5 gap-1.5">
           {DEBIT_DAYS.map((day) => {
@@ -366,7 +381,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                 }`}
               >
-                {day === 1 ? '1er' : `Le ${day}`}
+                {day === 1 ? t.simulator.firstDay : `${t.simulator.dayPrefix} ${day}`}
               </button>
             );
           })}
@@ -377,30 +392,30 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
       <div className="mt-6 pt-5 border-t border-slate-200 space-y-3">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm font-medium text-slate-600">
-            Mensualité ({displaySimulation.durationMonths}×)
+            {t.simulator.installmentLabel} ({displaySimulation.durationMonths}×)
           </span>
           <span className="text-xl sm:text-2xl font-extrabold text-[#009963] tabular-nums">
-            {formatEuro(displaySimulation.monthlyPayment)}
+            {formatCurrency(displaySimulation.monthlyPayment, 2)}
           </span>
         </div>
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1 text-[11px] sm:text-xs">
           <div>
-            <span className="block text-slate-500">Intérêts</span>
+            <span className="block text-slate-500">{t.simulator.interestLabel}</span>
             <span className="font-semibold text-[#0B192C] text-xs sm:text-sm tabular-nums">
-              {formatEuro(displaySimulation.totalInterest, 0)}
+              {formatCurrency(displaySimulation.totalInterest, 0)}
             </span>
           </div>
           <div>
-            <span className="block text-slate-500">Total dû</span>
+            <span className="block text-slate-500">{t.simulator.totalDueLabel}</span>
             <span className="font-semibold text-[#0B192C] text-xs sm:text-sm tabular-nums">
-              {formatEuro(displaySimulation.totalDue, 0)}
+              {formatCurrency(displaySimulation.totalDue, 0)}
             </span>
           </div>
           <div>
-            <span className="block text-slate-500">TAEG fixe</span>
+            <span className="block text-slate-500">{t.simulator.taegLabel}</span>
             <span className="font-semibold text-[#0B192C] text-xs sm:text-sm tabular-nums">
-              {displaySimulation.taeg.toFixed(2).replace('.', ',')} %
+              {formatNumber(displaySimulation.taeg, 2)} %
             </span>
           </div>
         </div>
@@ -414,7 +429,7 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
           aria-expanded={showSchedule}
           className="w-full min-h-[40px] flex items-center justify-between py-2 text-xs font-semibold text-slate-600 hover:text-[#0B192C] transition-colors cursor-pointer"
         >
-          <span>Aperçu de l’échéancier</span>
+          <span>{t.simulator.schedulePreview}</span>
           {showSchedule ? (
             <ChevronUp className="w-4 h-4" />
           ) : (
@@ -423,26 +438,26 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
         </button>
 
         {showSchedule && (
-          <div className="mt-2 border-t border-slate-100 pt-2.5 space-y-1.5 max-h-44 overflow-y-auto pr-1">
+          <div className="mt-2 border-t border-slate-100 pt-2.5 space-y-1.5 max-h-44 overflow-y-auto pe-1">
             {displaySimulation.schedule.slice(0, 6).map((item) => (
               <div
                 key={item.number}
                 className="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-b-0"
               >
                 <span className="text-slate-600">
-                  <span className="font-mono text-slate-400 mr-2 tabular-nums">
+                  <span className="font-mono text-slate-400 me-2 tabular-nums">
                     {String(item.number).padStart(2, '0')}
                   </span>
                   {item.dateLabel}
                 </span>
                 <span className="font-semibold text-[#0B192C] tabular-nums">
-                  {formatEuro(item.amount)}
+                  {formatCurrency(item.amount, 2)}
                 </span>
               </div>
             ))}
             {displaySimulation.schedule.length > 6 && (
               <p className="text-[11px] text-slate-500 pt-1">
-                … et {displaySimulation.schedule.length - 6} mensualités suivantes jusqu’en{' '}
+                … +{displaySimulation.schedule.length - 6} {t.simulator.andNextInstallments}{' '}
                 {displaySimulation.schedule[displaySimulation.schedule.length - 1]?.dateLabel}.
               </p>
             )}
@@ -465,16 +480,17 @@ export const LoanSimulator: React.FC<LoanSimulatorProps> = ({
         className="mt-5 w-full min-h-[48px] py-3.5 px-6 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm sm:text-base rounded-xl transition-colors duration-150 flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
       >
         <span>
-          Demander{' '}
-          {formatEuro(mode === 'budget' ? reverseResult.capital : amount, 0)}
+          {t.simulator.requestBtn}{' '}
+          {formatCurrency(mode === 'budget' ? reverseResult.capital : amount, 0)}
         </span>
-        <ArrowRight className="w-4 h-4 shrink-0" />
+        <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
       </button>
 
       <div className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500 text-center">
         <ShieldCheck className="w-4 h-4 text-[#009963] shrink-0" aria-hidden="true" />
         <span>
-          {displaySimulation.tier.responseDelay} · Sans engagement
+          {tierDelay(displaySimulation.tier.id, displaySimulation.tier.responseDelay)} ·{' '}
+          {t.simulator.noCommitment}
         </span>
       </div>
     </div>

@@ -11,28 +11,10 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { LoanCategory, TESTIMONIALS, Testimonial } from '../data/loanData';
 import { ScrollReveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
+import { useLanguage } from '../i18n/LanguageContext';
 
 type CategoryFilter = 'all' | LoanCategory;
 type ViewMode = 'carousel' | 'grid';
-
-const CATEGORY_FILTERS: { id: CategoryFilter; label: string; count: number }[] = [
-  { id: 'all', label: 'Tous les avis', count: TESTIMONIALS.length },
-  {
-    id: 'particulier',
-    label: 'Particuliers',
-    count: TESTIMONIALS.filter((t) => t.category === 'particulier').length,
-  },
-  {
-    id: 'immobilier',
-    label: 'Immobilier & SCI',
-    count: TESTIMONIALS.filter((t) => t.category === 'immobilier').length,
-  },
-  {
-    id: 'entreprise',
-    label: 'Entreprises',
-    count: TESTIMONIALS.filter((t) => t.category === 'entreprise').length,
-  },
-];
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -62,11 +44,31 @@ function getInitials(name: string): string {
 }
 
 export const TestimonialsSection: React.FC = () => {
+  const { t } = useLanguage();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('carousel');
   const [pageIndex, setPageIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+
+  const categoryFilters: { id: CategoryFilter; label: string; count: number }[] = [
+    { id: 'all', label: t.testimonials.filterAll, count: TESTIMONIALS.length },
+    {
+      id: 'particulier',
+      label: t.testimonials.filterParticulier,
+      count: TESTIMONIALS.filter((item) => item.category === 'particulier').length,
+    },
+    {
+      id: 'immobilier',
+      label: t.testimonials.filterImmobilier,
+      count: TESTIMONIALS.filter((item) => item.category === 'immobilier').length,
+    },
+    {
+      id: 'entreprise',
+      label: t.testimonials.filterEntreprise,
+      count: TESTIMONIALS.filter((item) => item.category === 'entreprise').length,
+    },
+  ];
   const [isAutoPlay, setIsAutoPlay] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [slidesPerView, setSlidesPerView] = useState<number>(() => {
@@ -199,19 +201,19 @@ export const TestimonialsSection: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#009963] mb-2">
-                Retours d’expérience clients · {TESTIMONIALS.length} avis vérifiés
+                {t.testimonials.kicker} · {TESTIMONIALS.length} {t.testimonials.verifiedCountSuffix}
               </p>
               <h2
                 id="avis-clients-heading"
                 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance"
               >
-                Ils ont financé leurs projets de 2 400 € à 4,2 M€ avec CREDITPRET-COURTAGE
+                {t.testimonials.title}
               </h2>
             </div>
 
             {/* Clean unboxed rating summary */}
             <div className="flex items-center gap-3 text-sm text-[#0B192C] shrink-0">
-              <div className="flex items-center gap-0.5" aria-label="Note de 4,9 sur 5">
+              <div className="flex items-center gap-0.5" aria-label="4.9 / 5">
                 {[0, 1, 2, 3, 4].map((idx) => (
                   <span
                     key={idx}
@@ -223,8 +225,8 @@ export const TestimonialsSection: React.FC = () => {
               </div>
               <div className="leading-tight">
                 <span className="font-bold tabular-nums">4,9 / 5</span>
-                <span className="text-slate-500 ml-1.5 tabular-nums">
-                  ({TESTIMONIALS.length} avis)
+                <span className="text-slate-500 ms-1.5 tabular-nums">
+                  ({TESTIMONIALS.length})
                 </span>
               </div>
             </div>
@@ -235,10 +237,10 @@ export const TestimonialsSection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div
             role="tablist"
-            aria-label="Filtrer les témoignages par catégorie"
+            aria-label={t.testimonials.kicker}
             className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1 bg-white border border-slate-200 rounded-xl w-full md:w-auto"
           >
-            {CATEGORY_FILTERS.map((tab) => {
+            {categoryFilters.map((tab) => {
               const active = categoryFilter === tab.id;
               return (
                 <button
@@ -270,7 +272,7 @@ export const TestimonialsSection: React.FC = () => {
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Mode carrousel</span>
+              <span>{t.testimonials.carouselMode}</span>
             </button>
             <button
               type="button"
@@ -282,7 +284,9 @@ export const TestimonialsSection: React.FC = () => {
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Tout afficher ({filteredTestimonials.length})</span>
+              <span>
+                {t.testimonials.gridMode} ({filteredTestimonials.length})
+              </span>
             </button>
           </div>
         </div>
@@ -326,38 +330,36 @@ export const TestimonialsSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={goPrev}
-                  aria-label="Témoignage précédent"
+                  aria-label={t.testimonials.prevLabel}
                   className="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:border-[#0B192C] text-[#0B192C] flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
                 </button>
                 <button
                   type="button"
                   onClick={goNext}
-                  aria-label="Témoignage suivant"
+                  aria-label={t.testimonials.nextLabel}
                   className="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:border-[#0B192C] text-[#0B192C] flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-5 h-5 rtl:rotate-180" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsAutoPlay((prev) => !prev)}
                   aria-label={
-                    isAutoPlay
-                      ? 'Mettre le défilement en pause'
-                      : 'Reprendre le défilement automatique'
+                    isAutoPlay ? t.testimonials.pauseLabel : t.testimonials.playLabel
                   }
                   className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
                 >
                   {isAutoPlay ? (
                     <>
                       <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Pause</span>
+                      <span>{t.testimonials.pauseLabel}</span>
                     </>
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Lecture auto</span>
+                      <span>{t.testimonials.playLabel}</span>
                     </>
                   )}
                 </button>

@@ -3,6 +3,7 @@ import { ChevronDown, FolderCheck } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FAQ_ITEMS, FaqItem } from '../data/loanData';
 import { ScrollReveal } from './MotionPrimitives';
+import { useLanguage } from '../i18n/LanguageContext';
 
 type CategoryFilter = 'Toutes' | FaqItem['category'];
 
@@ -16,8 +17,18 @@ const CATEGORIES: CategoryFilter[] = [
 ];
 
 export const FaqSection: React.FC = () => {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('Toutes');
   const [openId, setOpenId] = useState<string>(FAQ_ITEMS[0].id);
+
+  const categoryLabels: Record<CategoryFilter, string> = {
+    Toutes: t.faqPage.catAll,
+    'Montants & Paliers': t.faqPage.catTiers,
+    Éligibilité: t.faqPage.catEligibility,
+    Souscription: t.faqPage.catSubscription,
+    Remboursement: t.faqPage.catRepayment,
+    'Courtage & Loi': t.faqPage.catLaw,
+  };
 
   const visibleItems =
     selectedCategory === 'Toutes'
@@ -31,17 +42,17 @@ export const FaqSection: React.FC = () => {
           <ScrollReveal yOffset={18}>
             <div className="text-center max-w-2xl mx-auto mb-10">
               <p className="text-sm font-semibold text-[#009963] mb-2">
-                Questions fréquentes & Réglementation
+                {t.faqPage.kicker}
               </p>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B192C] tracking-tight text-balance">
-                Tout savoir sur les financements CREDITPRET-COURTAGE jusqu’à 5 000 000 €
+                {t.faqPage.title}
               </h1>
             </div>
           </ScrollReveal>
 
           <div
             role="tablist"
-            aria-label="Filtrer les questions fréquentes"
+            aria-label={t.faqPage.kicker}
             className="flex flex-wrap items-center justify-center gap-2 mb-8"
           >
             {CATEGORIES.map((category) => {
@@ -66,7 +77,7 @@ export const FaqSection: React.FC = () => {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
                   }`}
                 >
-                  {category}
+                  {categoryLabels[category]}
                 </button>
               );
             })}
@@ -81,11 +92,11 @@ export const FaqSection: React.FC = () => {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? '' : item.id)}
-                    className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    className="w-full py-5 flex items-center justify-between gap-4 text-start cursor-pointer group"
                   >
                     <div>
                       <span className="block text-xs text-slate-500 mb-1">
-                        {item.category}
+                        {categoryLabels[item.category]}
                       </span>
                       <span className="text-base sm:text-lg font-semibold text-[#0B192C] group-hover:text-[#008C5A] transition-colors">
                         {item.question}
@@ -122,14 +133,14 @@ export const FaqSection: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <FolderCheck className="w-5 h-5 text-[#009963]" aria-hidden="true" />
             <h2 className="text-lg font-bold text-[#0B192C]">
-              Aide-mémoire : pièces généralement demandées selon votre profil
+              {t.faqPage.checklistTitle}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600">
             <div>
               <h3 className="font-bold text-[#0B192C] mb-2">
-                Particuliers & Investisseurs (500 € – 750 000 €)
+                {t.faqPage.partTitle}
               </h3>
               <ul className="space-y-1.5">
                 <li>· Pièce d’identité française ou européenne en cours de validité</li>
@@ -142,7 +153,7 @@ export const FaqSection: React.FC = () => {
 
             <div>
               <h3 className="font-bold text-[#0B192C] mb-2">
-                Dirigeants, SCI & Entreprises (jusqu’à 5 000 000 €)
+                {t.faqPage.proTitle}
               </h3>
               <ul className="space-y-1.5">
                 <li>· Extrait Kbis de moins de 3 mois et statuts signés</li>

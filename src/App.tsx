@@ -26,6 +26,7 @@ import {
   StaggerItem,
 } from './components/MotionPrimitives';
 import { WhatsAppButton } from './components/WhatsAppButton';
+import { useLanguage } from './i18n/LanguageContext';
 
 const STORAGE_KEY = 'creditpret_courtage_loans_v1';
 
@@ -43,43 +44,8 @@ function getInitialRoute(): AppRoute {
   return VALID_ROUTES.includes(path) ? path : '/';
 }
 
-const PAGE_LINKS: {
-  route: AppRoute;
-  title: string;
-  description: string;
-  action: string;
-}[] = [
-  {
-    route: '/eligibilite',
-    title: 'Test d’éligibilité 30s',
-    description:
-      'Calculez votre taux d’effort et votre enveloppe maximale jusqu’à 5 000 000 €.',
-    action: 'Faire le test',
-  },
-  {
-    route: '/paliers',
-    title: 'Paliers 500 € – 5 M€',
-    description:
-      'Découvrez les conditions pour particuliers, immobilier et entreprises.',
-    action: 'Voir les paliers',
-  },
-  {
-    route: '/cabinet',
-    title: 'Le cabinet & Kbis',
-    description:
-      'RCS Arras 850 981 929, présidence Christian MONIEZ et informations légales.',
-    action: 'Consulter la fiche',
-  },
-  {
-    route: '/faq',
-    title: 'Questions fréquentes',
-    description:
-      'Délais, Open Banking, remboursement anticipé et cadre légal L.519-6.',
-    action: 'Lire la FAQ',
-  },
-];
-
 export default function App() {
+  const { t } = useLanguage();
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [amount, setAmount] = useState<number>(3000);
   const [durationMonths, setDurationMonths] = useState<number>(12);
@@ -121,6 +87,38 @@ export default function App() {
 
   const simulation = calculateLoanOffer(amount, durationMonths, debitDay);
   const activeTier = getTierForAmount(amount);
+
+  const pageLinks: {
+    route: AppRoute;
+    title: string;
+    description: string;
+    action: string;
+  }[] = [
+    {
+      route: '/eligibilite',
+      title: t.directory.eligibilityTitle,
+      description: t.directory.eligibilityDesc,
+      action: t.directory.eligibilityAction,
+    },
+    {
+      route: '/paliers',
+      title: t.directory.tiersTitle,
+      description: t.directory.tiersDesc,
+      action: t.directory.tiersAction,
+    },
+    {
+      route: '/cabinet',
+      title: t.directory.cabinetTitle,
+      description: t.directory.cabinetDesc,
+      action: t.directory.cabinetAction,
+    },
+    {
+      route: '/faq',
+      title: t.directory.faqTitle,
+      description: t.directory.faqDesc,
+      action: t.directory.faqAction,
+    },
+  ];
 
   const handleStartApplication = (customAmount?: number, customDuration?: number) => {
     if (typeof customAmount === 'number') setAmount(customAmount);
@@ -208,18 +206,15 @@ export default function App() {
                       className="lg:col-span-6 lg:col-start-1 lg:row-start-1 space-y-5 pt-1 sm:pt-2"
                     >
                     <p className="text-xs sm:text-sm font-medium text-slate-600">
-                      Courtier en opérations de banque · RCS Arras 850 981 929 · De 500 € à 5 000 000 €
+                      {t.hero.kicker}
                     </p>
 
                     <h1 className="text-[clamp(1.95rem,4vw,3.5rem)] font-extrabold text-[#0B192C] leading-[1.08] tracking-tight text-balance">
-                      Votre courtier en financement, de 500 € à 5 millions d’euros.
+                      {t.hero.title}
                     </h1>
 
                     <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                      CREDITPRET-COURTAGE met en relation particuliers, investisseurs et
-                      dirigeants avec les meilleurs établissements financiers partenaires.
-                      Simulez selon le montant ou votre mensualité idéale en toute
-                      transparence.
+                      {t.hero.subtitle}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-700 pt-0.5">
@@ -231,14 +226,14 @@ export default function App() {
                         <span className="font-bold text-[#0B192C] tabular-nums">
                           4,8 / 5
                         </span>
-                        <span>Avis vérifiés</span>
+                        <span>{t.hero.verifiedReviews}</span>
                       </span>
                       <span className="text-slate-300" aria-hidden="true">
                         ·
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Check className="w-4 h-4 text-[#009963]" aria-hidden="true" />
-                        <span>Jusqu’à 5 000 000 €</span>
+                        <span>{t.hero.upTo5M}</span>
                       </span>
                       <span className="text-slate-300" aria-hidden="true">
                         ·
@@ -248,7 +243,7 @@ export default function App() {
                           className="w-4 h-4 text-[#009963]"
                           aria-hidden="true"
                         />
-                        <span>SAS immatriculée depuis 2019</span>
+                        <span>{t.hero.registeredSince}</span>
                       </span>
                     </div>
                     </motion.div>
@@ -281,7 +276,7 @@ export default function App() {
                         {!heroImgFailed ? (
                           <img
                             src="/src/assets/images/finfrog_hero_lifestyle_1797270727091.jpg"
-                            alt="Cliente CREDITPRET-COURTAGE consultant sa simulation de financement en ligne"
+                            alt={t.hero.imageAlt}
                             referrerPolicy="no-referrer"
                             onError={() => setHeroImgFailed(true)}
                             className="w-full h-full object-cover object-center"
@@ -289,7 +284,7 @@ export default function App() {
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#E8FAF3] to-slate-100 p-6">
                             <p className="text-sm font-semibold text-[#0B192C]">
-                              Votre financement personnel ou professionnel géré en ligne
+                              {t.hero.imageFallback}
                             </p>
                           </div>
                         )}
@@ -299,8 +294,7 @@ export default function App() {
 
                   <ScrollReveal yOffset={16}>
                     <p className="mt-10 text-xs sm:text-sm text-center text-slate-600 font-medium">
-                      Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de
-                      remboursement avant de vous engager.
+                      {t.hero.legalWarning}
                     </p>
                   </ScrollReveal>
                 </div>
@@ -310,7 +304,7 @@ export default function App() {
               <section className="py-12 bg-white border-t border-slate-200/70">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                   <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {PAGE_LINKS.map((item) => (
+                    {pageLinks.map((item) => (
                       <StaggerItem key={item.route} className="h-full">
                         <a
                           href={item.route}
@@ -360,10 +354,10 @@ export default function App() {
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                       <div className="max-w-2xl">
                         <p className="text-sm font-semibold text-[#009963] mb-1.5">
-                          Méthode CREDITPRET-COURTAGE
+                          {t.process.kicker}
                         </p>
                         <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight">
-                          Comment nous obtenons votre financement en 4 étapes
+                          {t.process.title}
                         </h2>
                       </div>
                       <button
@@ -371,28 +365,31 @@ export default function App() {
                         onClick={() => handleStartApplication()}
                         className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0B192C] bg-[#00C881] hover:bg-[#00B67A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
                       >
-                        <span>Démarrer mon dossier</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <span>{t.process.cta}</span>
+                        <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                       </button>
                     </div>
                   </ScrollReveal>
 
                   <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {BROKERAGE_PROCESS_STEPS.map((item) => (
-                      <StaggerItem key={item.step} className="h-full">
-                        <div className="h-full bg-[#F7F9FB] rounded-2xl border border-slate-200 p-6 space-y-2.5">
-                          <span className="font-mono text-lg font-bold text-[#009963] tabular-nums block">
-                            {item.step}
-                          </span>
-                          <h3 className="text-base font-bold text-[#0B192C]">
-                            {item.title}
-                          </h3>
-                          <p className="text-sm text-slate-600 leading-relaxed">
-                            {item.detail}
-                          </p>
-                        </div>
-                      </StaggerItem>
-                    ))}
+                    {BROKERAGE_PROCESS_STEPS.map((item, idx) => {
+                      const localizedStep = t.process.steps[idx];
+                      return (
+                        <StaggerItem key={item.step} className="h-full">
+                          <div className="h-full bg-[#F7F9FB] rounded-2xl border border-slate-200 p-6 space-y-2.5">
+                            <span className="font-mono text-lg font-bold text-[#009963] tabular-nums block">
+                              {item.step}
+                            </span>
+                            <h3 className="text-base font-bold text-[#0B192C]">
+                              {localizedStep ? localizedStep.title : item.title}
+                            </h3>
+                            <p className="text-sm text-slate-600 leading-relaxed">
+                              {localizedStep ? localizedStep.detail : item.detail}
+                            </p>
+                          </div>
+                        </StaggerItem>
+                      );
+                    })}
                   </StaggerGrid>
                 </div>
               </section>

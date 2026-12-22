@@ -8,10 +8,9 @@ import {
   LoanCategory,
   REPAYMENT_STRUCTURES,
   calculateLoanOffer,
-  formatEuro,
-  formatShortDuration,
 } from '../data/loanData';
 import { ScrollReveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface LoanCatalogSectionProps {
   onSimulatePreset: (amount: number, durationMonths: number) => void;
@@ -21,31 +20,37 @@ interface LoanCatalogSectionProps {
 
 type CategoryFilter = 'all' | LoanCategory;
 
-const FILTER_TABS: { id: CategoryFilter; label: string; count: number }[] = [
-  { id: 'all', label: 'Tous les prêts', count: LOAN_PRODUCTS.length },
-  {
-    id: 'particulier',
-    label: 'Particuliers & Conso',
-    count: LOAN_PRODUCTS.filter((p) => p.category === 'particulier').length,
-  },
-  {
-    id: 'immobilier',
-    label: 'Immobilier & SCI',
-    count: LOAN_PRODUCTS.filter((p) => p.category === 'immobilier').length,
-  },
-  {
-    id: 'entreprise',
-    label: 'Entreprises jusqu’à 5 M€',
-    count: LOAN_PRODUCTS.filter((p) => p.category === 'entreprise').length,
-  },
-];
-
 export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
   onSimulatePreset,
   onApplyPreset,
   showRepaymentStructures = false,
 }) => {
+  const { t, formatCurrency, formatNumber } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
+
+  const fmtShort = (months: number) =>
+    months >= 24 && months % 12 === 0
+      ? `${months / 12} ${t.simulator.yearsShort}`
+      : `${months} ${t.simulator.monthsShort}`;
+
+  const filterTabs: { id: CategoryFilter; label: string; count: number }[] = [
+    { id: 'all', label: t.catalog.tabAll, count: LOAN_PRODUCTS.length },
+    {
+      id: 'particulier',
+      label: t.catalog.tabParticulier,
+      count: LOAN_PRODUCTS.filter((p) => p.category === 'particulier').length,
+    },
+    {
+      id: 'immobilier',
+      label: t.catalog.tabImmobilier,
+      count: LOAN_PRODUCTS.filter((p) => p.category === 'immobilier').length,
+    },
+    {
+      id: 'entreprise',
+      label: t.catalog.tabEntreprise,
+      count: LOAN_PRODUCTS.filter((p) => p.category === 'entreprise').length,
+    },
+  ];
 
   const visibleProducts =
     activeFilter === 'all'
@@ -60,28 +65,26 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#009963] mb-1.5">
-                Catalogue des solutions · 500 € à 5 000 000 €
+                {t.catalog.kicker}
               </p>
               <h2
                 id="types-de-prets-heading"
                 className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight text-balance"
               >
-                Tous les types de prêts négociés par CREDITPRET-COURTAGE
+                {t.catalog.title}
               </h2>
               <p className="text-sm sm:text-base text-slate-600 mt-2.5 leading-relaxed">
-                Consultez les caractéristiques détaillées de chaque financement : plafonds,
-                durées, taux indicatifs, garanties exigées, cadre réglementaire et pièces
-                à préparer avant de simuler ou déposer votre dossier.
+                {t.catalog.subtitle}
               </p>
             </div>
 
             {/* Interactive Filter Tabs */}
             <div
               role="tablist"
-              aria-label="Filtrer par type de prêt"
+              aria-label={t.catalog.filterAriaLabel}
               className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl w-full lg:w-auto"
             >
-              {FILTER_TABS.map((tab) => {
+              {filterTabs.map((tab) => {
                 const active = activeFilter === tab.id;
                 return (
                   <button
@@ -135,7 +138,7 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
 
                 <div>
                   <h3 className="text-xl font-bold text-[#0B192C] leading-snug">
-                    {product.name}
+                    {t.catalog.productNames[product.id] ?? product.name}
                   </h3>
                   <p className="text-sm text-slate-600 mt-2 leading-relaxed">
                     {product.summary}
@@ -145,31 +148,31 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                 {/* Key Numeric Specs */}
                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 py-4 border-y border-slate-200 text-xs">
                   <div>
-                    <dt className="text-slate-500">Taux indicatif</dt>
+                    <dt className="text-slate-500">{t.catalog.specRate}</dt>
                     <dd className="font-bold text-[#0B192C] mt-0.5 tabular-nums">
                       {product.rateRange}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Délai d’étude</dt>
+                    <dt className="text-slate-500">{t.catalog.specDelay}</dt>
                     <dd className="font-semibold text-[#0B192C] mt-0.5">
                       {product.delay}
                     </dd>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <dt className="text-slate-500">Amortissement</dt>
+                    <dt className="text-slate-500">{t.catalog.specAmort}</dt>
                     <dd className="font-semibold text-[#0B192C] mt-0.5">
                       {product.amortizationMode}
                     </dd>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <dt className="text-slate-500">Garanties</dt>
+                    <dt className="text-slate-500">{t.catalog.specGuarantee}</dt>
                     <dd className="font-medium text-slate-700 mt-0.5">
                       {product.guarantee}
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-slate-500">Cadre & Public éligible</dt>
+                    <dt className="text-slate-500">{t.catalog.specFramework}</dt>
                     <dd className="font-medium text-slate-700 mt-0.5">
                       {product.legalFramework} — {product.targetAudience}
                     </dd>
@@ -180,7 +183,7 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs sm:text-sm">
                   <div>
                     <h4 className="font-bold text-[#0B192C] text-xs mb-2">
-                      Points clés du contrat
+                      {t.catalog.keyPointsTitle}
                     </h4>
                     <ul className="space-y-1.5 text-slate-600">
                       {product.keyPoints.map((point) => (
@@ -197,7 +200,7 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
 
                   <div>
                     <h4 className="font-bold text-[#0B192C] text-xs mb-2">
-                      Justificatifs principaux
+                      {t.catalog.docsTitle}
                     </h4>
                     <ul className="space-y-1.5 text-slate-600">
                       {product.requiredDocuments.map((doc) => (
@@ -215,8 +218,8 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
 
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-slate-500 tabular-nums">
-                  Exemple : {formatEuro(product.sampleAmount, 0)} sur{' '}
-                  {formatShortDuration(product.sampleDuration)}
+                  {t.catalog.examplePrefix} : {formatCurrency(product.sampleAmount, 0)}{' '}
+                  {t.catalog.onLabel} {fmtShort(product.sampleDuration)}
                 </span>
                 <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                   <button
@@ -226,8 +229,8 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                     }
                     className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-[#E8FAF3] text-[#0B192C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Simuler</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.catalog.simulate}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -236,8 +239,8 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                     }
                     className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Demander</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.catalog.apply}</span>
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -251,28 +254,28 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
         <section aria-labelledby="bareme-mensualites-heading" className="space-y-5">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-[#009963] mb-1">
-              Repères chiffrés en temps réel
+              {t.catalog.benchmarkKicker}
             </p>
             <h2
               id="bareme-mensualites-heading"
               className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight"
             >
-              Exemples de mensualités de 1 500 € à 5 000 000 €
+              {t.catalog.benchmarkTitle}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Cliquez sur une ligne pour charger immédiatement ce scénario dans le
-              simulateur principal et personnaliser la durée ou le jour de prélèvement.
+              {t.catalog.benchmarkSubtitle}
             </p>
           </div>
 
           {/* Mobile Cards (Zero horizontal scroll) */}
           <div className="md:hidden space-y-3">
-            {BENCHMARK_SCENARIOS.map((scenario) => {
+            {BENCHMARK_SCENARIOS.map((scenario, idx) => {
               const sim = calculateLoanOffer(
                 scenario.amount,
                 scenario.durationMonths,
                 5
               );
+              const label = t.catalog.benchmarkLabels[idx] ?? scenario.label;
               return (
                 <div
                   key={scenario.amount}
@@ -280,26 +283,24 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        {scenario.label}
-                      </p>
+                      <p className="text-xs font-medium text-slate-500">{label}</p>
                       <p className="text-lg font-extrabold text-[#0B192C] tabular-nums">
-                        {formatEuro(sim.amount, 0)}
+                        {formatCurrency(sim.amount, 0)}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-500">Mensualité</p>
+                    <div className="text-end">
+                      <p className="text-xs text-slate-500">{t.catalog.colMonthly}</p>
                       <p className="text-base font-extrabold text-[#008C5A] tabular-nums">
-                        {formatEuro(sim.monthlyPayment)}
+                        {formatCurrency(sim.monthlyPayment, 2)}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs text-slate-600 tabular-nums">
                     <span>
-                      {formatShortDuration(sim.durationMonths)} · TAEG{' '}
-                      {sim.taeg.toFixed(2).replace('.', ',')} % · Intérêts{' '}
-                      {formatEuro(sim.totalInterest, 0)}
+                      {fmtShort(sim.durationMonths)} · {t.catalog.colTaeg}{' '}
+                      {formatNumber(sim.taeg, 2)} % · {t.simulator.interestLabel}{' '}
+                      {formatCurrency(sim.totalInterest, 0)}
                     </span>
                     <button
                       type="button"
@@ -308,8 +309,8 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                       }
                       className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-[#00C881] text-[#0B192C] transition-colors cursor-pointer"
                     >
-                      <span>Simuler</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{t.catalog.simulate}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -319,53 +320,54 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
 
           {/* Desktop Full Table */}
           <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-start border-collapse text-sm">
             <thead>
               <tr className="bg-[#F7F9FB] border-b border-slate-200 text-xs font-semibold text-slate-600">
-                <th className="py-3.5 px-4">Type d’opération</th>
-                <th className="py-3.5 px-4">Capital emprunté</th>
-                <th className="py-3.5 px-4">Durée</th>
-                <th className="py-3.5 px-4">TAEG fixe</th>
-                <th className="py-3.5 px-4">Mensualité</th>
-                <th className="py-3.5 px-4">Coût des intérêts</th>
-                <th className="py-3.5 px-4">Total dû</th>
-                <th className="py-3.5 px-4 text-right">Action</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colOperation}</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colCapital}</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colDuration}</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colTaeg}</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colMonthly}</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colInterest}</th>
+                <th className="py-3.5 px-4 text-start">{t.catalog.colTotal}</th>
+                <th className="py-3.5 px-4 text-end">{t.catalog.colAction}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {BENCHMARK_SCENARIOS.map((scenario) => {
+              {BENCHMARK_SCENARIOS.map((scenario, idx) => {
                 const sim = calculateLoanOffer(
                   scenario.amount,
                   scenario.durationMonths,
                   5
                 );
+                const label = t.catalog.benchmarkLabels[idx] ?? scenario.label;
                 return (
                   <tr
                     key={scenario.amount}
                     className="hover:bg-[#F7F9FB]/80 transition-colors"
                   >
                     <td className="py-3.5 px-4 font-semibold text-[#0B192C] whitespace-nowrap">
-                      {scenario.label}
+                      {label}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-[#0B192C] tabular-nums whitespace-nowrap">
-                      {formatEuro(sim.amount, 0)}
+                      {formatCurrency(sim.amount, 0)}
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 tabular-nums whitespace-nowrap">
-                      {formatShortDuration(sim.durationMonths)}
+                      {fmtShort(sim.durationMonths)}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-xs sm:text-sm text-slate-700 tabular-nums whitespace-nowrap">
-                      {sim.taeg.toFixed(2).replace('.', ',')} %
+                      {formatNumber(sim.taeg, 2)} %
                     </td>
                     <td className="py-3.5 px-4 font-bold text-[#008C5A] tabular-nums whitespace-nowrap">
-                      {formatEuro(sim.monthlyPayment)}
+                      {formatCurrency(sim.monthlyPayment, 2)}
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 tabular-nums whitespace-nowrap">
-                      {formatEuro(sim.totalInterest, 0)}
+                      {formatCurrency(sim.totalInterest, 0)}
                     </td>
                     <td className="py-3.5 px-4 font-medium text-[#0B192C] tabular-nums whitespace-nowrap">
-                      {formatEuro(sim.totalDue, 0)}
+                      {formatCurrency(sim.totalDue, 0)}
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-end whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() =>
@@ -373,8 +375,8 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                         }
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-[#00C881] text-[#0B192C] transition-colors cursor-pointer"
                       >
-                        <span>Simuler</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{t.catalog.simulate}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
@@ -392,13 +394,13 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
           <ScrollReveal>
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#009963] mb-1">
-                Ingénierie financière
+                {t.catalog.repaymentKicker}
               </p>
               <h2
                 id="structures-remboursement-heading"
                 className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight"
               >
-                4 modes de remboursement adaptés à votre trésorerie
+                {t.catalog.repaymentTitle}
               </h2>
             </div>
           </ScrollReveal>
@@ -424,7 +426,7 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                     {item.mechanism}
                   </p>
                   <p className="text-xs font-medium text-[#0B192C] pt-2 border-t border-slate-100">
-                    Avantage : {item.benefit}
+                    {t.catalog.advantageLabel} : {item.benefit}
                   </p>
                 </div>
               </StaggerItem>
@@ -438,17 +440,16 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
         <ScrollReveal>
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-[#009963] mb-1">
-              Préparation de dossier par statut
+              {t.catalog.profilesKicker}
             </p>
             <h2
               id="profils-emprunteurs-heading"
               className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight"
             >
-              Pièces et ratios attendus selon votre profil emprunteur
+              {t.catalog.profilesTitle}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Chaque statut dispose de règles d’analyse bancaire propres. Préparer ces
-              éléments en amont raccourcit nettement le délai de décision.
+              {t.catalog.profilesSubtitle}
             </p>
           </div>
         </ScrollReveal>
@@ -465,7 +466,7 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                 </div>
 
                 <p className="text-xs font-semibold text-slate-700">
-                  Critère bancaire clé : {item.keyRatio}
+                  {t.catalog.keyRatioLabel} : {item.keyRatio}
                 </p>
 
                 <ul className="space-y-2 text-sm text-slate-600">
@@ -481,7 +482,9 @@ export const LoanCatalogSection: React.FC<LoanCatalogSectionProps> = ({
                 </ul>
 
                 <p className="text-xs text-slate-600 pt-3 border-t border-slate-100 leading-relaxed">
-                  <span className="font-semibold text-[#0B192C]">Conseil courtier :</span>{' '}
+                  <span className="font-semibold text-[#0B192C]">
+                    {t.catalog.brokerTipLabel} :
+                  </span>{' '}
                   {item.brokerTip}
                 </p>
               </div>

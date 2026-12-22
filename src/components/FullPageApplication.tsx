@@ -18,12 +18,10 @@ import {
   MAX_LOAN_AMOUNT,
   MIN_LOAN_AMOUNT,
   calculateLoanOffer,
-  formatDurationLabel,
-  formatEuro,
-  formatShortDuration,
   getTierForAmount,
 } from '../data/loanData';
 import { ElanMark } from './Header';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface FullPageApplicationProps {
   initialAmount: number;
@@ -62,7 +60,18 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
   onCancel,
   onCompleteApplication,
 }) => {
+  const { t, meta, formatCurrency, formatNumber } = useLanguage();
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+
+  const fmtShort = (months: number) =>
+    months >= 24 && months % 12 === 0
+      ? `${months / 12} ${t.simulator.yearsShort}`
+      : `${months} ${t.simulator.monthsShort}`;
+
+  const fmtDuration = (months: number) =>
+    months >= 12 && months % 12 === 0
+      ? `${months / 12} ${t.simulator.yearsShort} (${months} ${t.simulator.monthsShort})`
+      : `${months} ${t.simulator.monthsShort}`;
   const [amount, setAmount] = useState<number>(initialAmount);
   const [durationMonths, setDurationMonths] = useState<number>(initialDuration);
   const [debitDay, setDebitDay] = useState<DebitDay>(initialDebitDay);
@@ -163,7 +172,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
   const handleFinalize = () => {
     if (!contractAccepted) {
-      setSignatureError('Veuillez valider les informations précontractuelles et le mandat SEPA.');
+      setSignatureError(t.application.consentError);
       return;
     }
     setSignatureError('');
@@ -224,8 +233,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
             onClick={onCancel}
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#0B192C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Retour à l’accueil</span>
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            <span>{t.application.backHome}</span>
           </button>
 
           <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0B192C]">
@@ -235,7 +244,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
           <div className="flex items-center gap-1.5 text-xs text-slate-500 whitespace-nowrap shrink-0">
             <Lock className="w-3.5 h-3.5 text-[#009963]" aria-hidden="true" />
-            <span className="hidden sm:inline">Dossier chiffré TLS 256 bits</span>
+            <span className="hidden sm:inline">{t.application.encrypted}</span>
           </div>
         </div>
 
@@ -244,28 +253,26 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
           <div className="border-t border-slate-100 bg-[#F8FAFC]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs">
               <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto">
-                {[
-                  { num: 1, label: '01. Projet' },
-                  { num: 2, label: '02. Profil' },
-                  { num: 3, label: '03. Banque' },
-                  { num: 4, label: '04. Validation' },
-                ].map((s) => (
-                  <span
-                    key={s.num}
-                    className={`font-semibold whitespace-nowrap shrink-0 ${
-                      step === s.num
-                        ? 'text-[#0B192C]'
-                        : step > s.num
-                          ? 'text-[#009963]'
-                          : 'text-slate-400'
-                    }`}
-                  >
-                    {s.label}
-                  </span>
-                ))}
+                {t.application.stepLabels.map((label, idx) => {
+                  const num = idx + 1;
+                  return (
+                    <span
+                      key={num}
+                      className={`font-semibold whitespace-nowrap shrink-0 ${
+                        step === num
+                          ? 'text-[#0B192C]'
+                          : step > num
+                            ? 'text-[#009963]'
+                            : 'text-slate-400'
+                      }`}
+                    >
+                      {label}
+                    </span>
+                  );
+                })}
               </div>
-              <span className="text-slate-500 tabular-nums whitespace-nowrap shrink-0 ml-4">
-                Étape {step} / 4
+              <span className="text-slate-500 tabular-nums whitespace-nowrap shrink-0 ms-4">
+                {t.application.stepOf} {step} / 4
               </span>
             </div>
           </div>
@@ -282,34 +289,36 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
             <div>
               <p className="text-xs font-mono text-slate-500">
-                Référence dossier · {createdRecord.reference}
+                {t.application.refPrefix} · {createdRecord.reference}
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] mt-1.5">
-                Demande de {formatEuro(createdRecord.amount, 0)} enregistrée
+                {t.application.confirmTitlePrefix}{' '}
+                {formatCurrency(createdRecord.amount, 0)}{' '}
+                {t.application.confirmTitleSuffix}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 mt-2">
                 {createdRecord.amount > 75_000
-                  ? 'Votre dossier a été transmis à notre équipe dédiée CREDITPRET-COURTAGE. Vous recevrez votre réponse définitive sous 48 à 72h ouvrées.'
-                  : `Votre dossier a été validé et transmis avec ${createdRecord.bankName}. Vous recevrez un récapitulatif complet par e-mail à ${createdRecord.applicant.email}.`}
+                  ? t.application.confirmBodyHigh
+                  : `${t.application.confirmBodyLow} ${createdRecord.bankName} (${createdRecord.applicant.email}).`}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 text-left text-sm space-y-2.5">
+            <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 text-start text-sm space-y-2.5">
               <div className="flex justify-between gap-3">
-                <span className="text-slate-500 shrink-0">Palier & Objet</span>
-                <span className="font-semibold text-[#0B192C] text-right">
-                  {createdRecord.tierLabel} · {createdRecord.projectPurpose}
+                <span className="text-slate-500 shrink-0">{t.application.summaryTierPurpose}</span>
+                <span className="font-semibold text-[#0B192C] text-end">
+                  {t.simulator.tierNames[tier.id] ?? createdRecord.tierLabel} · {createdRecord.projectPurpose}
                 </span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-slate-500 shrink-0">Mensualité prévue</span>
-                <span className="font-semibold text-[#009963] tabular-nums text-right">
-                  {formatEuro(createdRecord.monthlyPayment)} ({formatShortDuration(createdRecord.durationMonths)})
+                <span className="text-slate-500 shrink-0">{t.application.summaryMonthly}</span>
+                <span className="font-semibold text-[#009963] tabular-nums text-end">
+                  {formatCurrency(createdRecord.monthlyPayment, 2)} ({fmtShort(createdRecord.durationMonths)})
                 </span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-slate-500 shrink-0">Première échéance</span>
-                <span className="font-semibold text-[#0B192C] text-right">
+                <span className="text-slate-500 shrink-0">{t.application.summaryFirstDue}</span>
+                <span className="font-semibold text-[#0B192C] text-end">
                   {createdRecord.schedule[0]?.dateLabel}
                 </span>
               </div>
@@ -321,7 +330,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                 onClick={onCancel}
                 className="w-full sm:w-auto px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors cursor-pointer"
               >
-                Retourner à l’accueil
+                {t.application.returnHome}
               </button>
             </div>
           </div>
@@ -331,18 +340,18 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
             <div className="lg:hidden rounded-2xl bg-[#0B192C] text-white p-4 flex items-center justify-between gap-4">
               <div>
                 <span className="block text-[11px] text-[#7FFFD0] font-medium">
-                  {tier.label} · {formatShortDuration(durationMonths)}
+                  {t.simulator.tierNames[tier.id] ?? tier.label} · {fmtShort(durationMonths)}
                 </span>
                 <span className="text-xl font-extrabold text-white tabular-nums">
-                  {formatEuro(amount, 0)}
+                  {formatCurrency(amount, 0)}
                 </span>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <span className="block text-[11px] text-slate-400">
-                  TAEG {simulation.taeg.toFixed(2).replace('.', ',')} %
+                  {t.simulator.taegLabel} {formatNumber(simulation.taeg, 2)} %
                 </span>
                 <span className="text-base font-bold text-[#00C881] tabular-nums">
-                  {formatEuro(simulation.monthlyPayment)} / mois
+                  {formatCurrency(simulation.monthlyPayment, 2)}
                 </span>
               </div>
             </div>
@@ -353,10 +362,10 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                 <div className="space-y-6">
                   <div>
                     <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B192C]">
-                      1. Paramètres de votre demande
+                      {t.application.step1Title}
                     </h1>
                     <p className="text-sm text-slate-600 mt-1">
-                      Ajustez librement le montant souhaité entre 500 € et 5 000 000 €.
+                      {t.application.step1Subtitle}
                     </p>
                   </div>
 
@@ -365,7 +374,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       htmlFor="fp-purpose"
                       className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      Objet du financement
+                      {t.application.purposeLabel}
                     </label>
                     <select
                       id="fp-purpose"
@@ -387,14 +396,14 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                         htmlFor="fp-amount"
                         className="block text-xs font-semibold text-slate-700 mb-1.5"
                       >
-                        Montant demandé (500 € – 5 000 000 €)
+                        {t.application.amountLabel}
                       </label>
-                      <div className="flex items-center border border-slate-300 focus-within:border-[#00C881] rounded-xl px-3.5 py-2.5">
+                      <div className="flex items-center border border-slate-300 focus-within:border-[#00C881] rounded-xl px-3.5 py-2.5" dir="ltr">
                         <input
                           id="fp-amount"
                           type="text"
                           inputMode="numeric"
-                          value={amount.toLocaleString('fr-FR')}
+                          value={amount.toLocaleString(meta.intlLocale)}
                           onChange={(e) => handleAmountChange(e.target.value)}
                           className="w-full text-base font-bold text-[#0B192C] focus:outline-none tabular-nums"
                         />
@@ -407,7 +416,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                         htmlFor="fp-duration"
                         className="block text-xs font-semibold text-slate-700 mb-1.5"
                       >
-                        Durée de remboursement
+                        {t.application.durationLabel}
                       </label>
                       <select
                         id="fp-duration"
@@ -417,7 +426,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       >
                         {tier.durationsMonths.map((m) => (
                           <option key={m} value={m}>
-                            {formatDurationLabel(m)}
+                            {fmtDuration(m)}
                           </option>
                         ))}
                       </select>
@@ -426,7 +435,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
                   <div>
                     <span className="block text-xs font-semibold text-slate-700 mb-2">
-                      Jour de prélèvement mensuel
+                      {t.application.debitDayLabel}
                     </span>
                     <div className="grid grid-cols-5 gap-2">
                       {DEBIT_DAYS.map((day) => (
@@ -440,7 +449,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                               : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                           }`}
                         >
-                          {day === 1 ? 'Le 1er' : `Le ${day}`}
+                          {day === 1 ? t.simulator.firstDay : `${t.simulator.dayPrefix} ${day}`}
                         </button>
                       ))}
                     </div>
@@ -452,8 +461,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={() => setStep(2)}
                       className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>Continuer vers votre profil</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" />
+                      <span>{t.application.continueProfile}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
                     </button>
                   </div>
                 </div>
@@ -463,23 +472,23 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                 <div className="space-y-5">
                   <div>
                     <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B192C]">
-                      2. Identité et capacité financière
+                      {t.application.step2Title}
                     </h1>
                     <p className="text-sm text-slate-600 mt-1">
-                      Ces données permettent d’éditer votre offre nominative.
+                      {t.application.step2Subtitle}
                     </p>
                   </div>
 
                   <div>
                     <span className="block text-xs font-semibold text-slate-700 mb-2">
-                      Statut du demandeur
+                      {t.application.applicantStatus}
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {(
                         [
-                          { id: 'particulier', label: 'Particulier' },
-                          { id: 'patrimoine', label: 'Investisseur / SCI' },
-                          { id: 'entreprise', label: 'Entreprise' },
+                          { id: 'particulier', label: t.eligibility.profileParticulier },
+                          { id: 'patrimoine', label: t.eligibility.profilePatrimoine },
+                          { id: 'entreprise', label: t.eligibility.profileEntreprise },
                         ] as const
                       ).map((opt) => (
                         <button
@@ -501,7 +510,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Prénom *
+                        {t.application.firstName}
                       </label>
                       <input
                         type="text"
@@ -519,7 +528,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Nom *
+                        {t.application.lastName}
                       </label>
                       <input
                         type="text"
@@ -539,7 +548,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       <>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Raison sociale / Société *
+                            {t.application.companyName}
                           </label>
                           <input
                             type="text"
@@ -559,7 +568,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Numéro SIREN (optionnel)
+                            {t.application.siren}
                           </label>
                           <input
                             type="text"
@@ -585,7 +594,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        E-mail *
+                        {t.application.email}
                       </label>
                       <input
                         type="email"
@@ -601,7 +610,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Téléphone mobile *
+                        {t.application.phone}
                       </label>
                       <input
                         type="tel"
@@ -617,7 +626,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Ville *
+                        {t.application.city}
                       </label>
                       <input
                         type="text"
@@ -634,8 +643,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         {needsCorporateFields
-                          ? 'EBE / Capacité mensuelle (€) *'
-                          : 'Revenus mensuels nets (€) *'}
+                          ? t.application.ebeLabel
+                          : t.application.incomeLabel}
                       </label>
                       <input
                         type="number"
@@ -661,8 +670,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={() => setStep(1)}
                       className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
                     >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Retour</span>
+                      <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                      <span>{t.application.back}</span>
                     </button>
                     <button
                       type="button"
@@ -671,8 +680,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       }}
                       className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>Passer à la vérification bancaire</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" />
+                      <span>{t.application.continueBank}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
                     </button>
                   </div>
                 </div>
@@ -682,11 +691,10 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                 <div className="space-y-5">
                   <div>
                     <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B192C]">
-                      3. Vérification bancaire sécurisée (Open Banking)
+                      {t.application.step3Title}
                     </h1>
                     <p className="text-sm text-slate-600 mt-1">
-                      Connectez votre compte courant ou professionnel en lecture seule
-                      pour accélérer la décision.
+                      {t.application.step3Subtitle}
                     </p>
                   </div>
 
@@ -696,8 +704,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       type="text"
                       value={bankQuery}
                       onChange={(e) => setBankQuery(e.target.value)}
-                      placeholder="Rechercher votre banque (BoursoBank, BNP, Qonto...)"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#00C881] focus:outline-none"
+                      placeholder={t.application.searchBankPlaceholder}
+                      className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#00C881] focus:outline-none"
                     />
                   </div>
 
@@ -707,7 +715,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                         key={bank.id}
                         type="button"
                         onClick={() => handleBankVerify(bank.id)}
-                        className={`p-3 rounded-xl border text-left transition-colors flex items-center gap-2.5 cursor-pointer ${
+                        className={`p-3 rounded-xl border text-start transition-colors flex items-center gap-2.5 cursor-pointer ${
                           selectedBankId === bank.id
                             ? 'border-[#00C881] bg-[#E8FAF3]'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
@@ -730,7 +738,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <div className="p-4 rounded-xl border border-slate-200 bg-[#F8FAFC] flex items-center gap-3 text-sm text-slate-700">
                       <Loader2 className="w-5 h-5 text-[#009963] animate-spin shrink-0" />
                       <span>
-                        Vérification sécurisée avec {selectedBank?.name} en lecture seule...
+                        {t.application.verifyingPrefix} {selectedBank?.name}...
                       </span>
                     </div>
                   )}
@@ -740,11 +748,11 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       <CheckCircle2 className="w-5 h-5 text-[#009963] shrink-0 mt-0.5" />
                       <div>
                         <p className="font-bold">
-                          Compte {selectedBank.name} synchronisé
+                          {t.application.syncedPrefix} {selectedBank.name}{' '}
+                          {t.application.syncedSuffix}
                         </p>
-                        <p className="text-xs text-slate-700 mt-0.5">
-                          Flux bancaires vérifiés pour votre demande de{' '}
-                          {formatEuro(amount, 0)}.
+                        <p className="text-xs text-slate-700 mt-0.5 tabular-nums">
+                          {formatCurrency(amount, 0)}
                         </p>
                       </div>
                     </div>
@@ -759,8 +767,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     />
                     <span className="text-xs text-slate-700 leading-relaxed">
                       {amount > 75_000
-                        ? 'Je dispose des justificatifs de projet et financiers (pièce d’identité, compromis ou bilans comptables) à transmettre au comité si nécessaire.'
-                        : 'Je confirme disposer d’une pièce d’identité en cours de validité et résider fiscalement en France.'}
+                        ? t.application.docsConfirmHigh
+                        : t.application.docsConfirmLow}
                     </span>
                   </label>
 
@@ -770,8 +778,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={() => setStep(2)}
                       className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
                     >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Retour</span>
+                      <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                      <span>{t.application.back}</span>
                     </button>
                     <button
                       type="button"
@@ -779,8 +787,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={() => setStep(4)}
                       className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] disabled:bg-slate-200 disabled:text-slate-400 text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                     >
-                      <span>Passer à la validation finale</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" />
+                      <span>{t.application.continueValidation}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
                     </button>
                   </div>
                 </div>
@@ -792,13 +800,14 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     <FileCheck2 className="w-6 h-6 text-[#009963] shrink-0 mt-0.5" />
                     <div>
                       <h1 className="font-bold text-[#0B192C] text-base sm:text-lg">
-                        4. Validation de votre dossier {tier.label}
+                        {t.application.step4TitlePrefix}{' '}
+                        {t.simulator.tierNames[tier.id] ?? tier.label}
                       </h1>
                       <p className="text-xs sm:text-sm text-slate-700 mt-1">
                         {form.firstName} {form.lastName}
-                        {form.companyName ? ` · ${form.companyName}` : ''}, votre demande
-                        de {formatEuro(amount, 0)} sur{' '}
-                        {formatDurationLabel(durationMonths)} est prête pour validation.
+                        {form.companyName ? ` · ${form.companyName}` : ''} —{' '}
+                        {formatCurrency(amount, 0)} / {fmtDuration(durationMonths)}{' '}
+                        {t.application.step4Ready}
                       </p>
                     </div>
                   </div>
@@ -814,9 +823,7 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       className="mt-0.5 w-4 h-4 accent-[#00C881]"
                     />
                     <span className="text-xs text-slate-700 leading-relaxed">
-                      J’ai pris connaissance des informations précontractuelles, j’accepte
-                      le mandat de courtage CREDITPRET-COURTAGE et j’autorise le mandat de
-                      prélèvement SEPA sur mon compte {selectedBank?.name}.
+                      {t.application.consentLabel} {selectedBank?.name}.
                     </span>
                   </label>
 
@@ -830,15 +837,15 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                       onClick={() => setStep(3)}
                       className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0B192C] cursor-pointer"
                     >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Retour</span>
+                      <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                      <span>{t.application.back}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleFinalize}
                       className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors cursor-pointer"
                     >
-                      Valider et transmettre ma demande
+                      {t.application.submitFinal}
                     </button>
                   </div>
                 </div>
@@ -849,51 +856,51 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
             <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-32 bg-[#0B192C] text-white rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-white/15">
                 <p className="text-xs font-semibold text-[#7FFFD0]">
-                  Récapitulatif permanent
+                  {t.application.sidebarTitle}
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 tabular-nums">
-                  {formatEuro(amount, 0)}
+                  {formatCurrency(amount, 0)}
                 </h2>
                 <p className="text-xs text-slate-300 mt-1">
-                  {tier.label} · {projectPurpose}
+                  {t.simulator.tierNames[tier.id] ?? tier.label} · {projectPurpose}
                 </p>
               </div>
 
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Mensualité estimée</dt>
+                  <dt className="text-slate-400">{t.application.sidebarMonthly}</dt>
                   <dd className="font-bold text-[#00C881] text-lg tabular-nums">
-                    {formatEuro(simulation.monthlyPayment)}
+                    {formatCurrency(simulation.monthlyPayment, 2)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Durée</dt>
+                  <dt className="text-slate-400">{t.application.sidebarDuration}</dt>
                   <dd className="font-semibold text-white">
-                    {formatDurationLabel(durationMonths)}
+                    {fmtDuration(durationMonths)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Jour de prélèvement</dt>
+                  <dt className="text-slate-400">{t.application.sidebarDebitDay}</dt>
                   <dd className="font-semibold text-white">
-                    {debitDay === 1 ? 'Le 1er du mois' : `Le ${debitDay} du mois`}
+                    {debitDay === 1 ? t.simulator.firstDay : `${t.simulator.dayPrefix} ${debitDay}`}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">TAEG fixe</dt>
+                  <dt className="text-slate-400">{t.application.sidebarTaeg}</dt>
                   <dd className="font-semibold text-white tabular-nums">
-                    {simulation.taeg.toFixed(2).replace('.', ',')} %
+                    {formatNumber(simulation.taeg, 2)} %
                   </dd>
                 </div>
                 <div className="flex justify-between pt-3 border-t border-white/15">
-                  <dt className="text-slate-300">Coût total des intérêts</dt>
+                  <dt className="text-slate-300">{t.application.sidebarInterest}</dt>
                   <dd className="font-semibold text-white tabular-nums">
-                    {formatEuro(simulation.totalInterest, 0)}
+                    {formatCurrency(simulation.totalInterest, 0)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-300">Montant total dû</dt>
+                  <dt className="text-slate-300">{t.application.sidebarTotal}</dt>
                   <dd className="font-bold text-white tabular-nums">
-                    {formatEuro(simulation.totalDue, 0)}
+                    {formatCurrency(simulation.totalDue, 0)}
                   </dd>
                 </div>
               </dl>
@@ -901,8 +908,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
               <div className="pt-4 border-t border-white/15 text-xs text-slate-300 flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-[#00C881] shrink-0 mt-0.5" />
                 <span>
-                  {tier.responseDelay}. Aucun versement exigé avant l’obtention des fonds
-                  (art. L.519-6 CMF).
+                  {t.simulator.tierDelays[tier.id] ?? tier.responseDelay}.{' '}
+                  {t.application.sidebarFooter}
                 </span>
               </div>
             </aside>

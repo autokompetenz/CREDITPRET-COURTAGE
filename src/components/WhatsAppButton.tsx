@@ -1,11 +1,16 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const WHATSAPP_NUMBER = '33757753357';
-const WHATSAPP_MESSAGE = encodeURIComponent(
+
+export function getWhatsAppUrl(message: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+export const WHATSAPP_URL = getWhatsAppUrl(
   'Bonjour CREDITPRET-COURTAGE, je souhaite obtenir des informations pour une demande de financement.'
 );
-export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`;
 
 export const WhatsAppIcon: React.FC<{ className?: string }> = ({
   className = 'w-6 h-6',
@@ -21,12 +26,15 @@ export const WhatsAppIcon: React.FC<{ className?: string }> = ({
 );
 
 export const WhatsAppButton: React.FC = () => {
+  const { t } = useLanguage();
+  const href = getWhatsAppUrl(t.whatsapp.message);
+
   return (
     <motion.a
-      href={WHATSAPP_URL}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Contacter CREDITPRET-COURTAGE sur WhatsApp (+33 7 57 75 33 57)"
+      aria-label={t.whatsapp.ariaLabel}
       initial={{ opacity: 0, scale: 0.9, y: 12 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -35,7 +43,7 @@ export const WhatsAppButton: React.FC = () => {
       className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 h-14 w-14 sm:w-auto sm:h-12 sm:px-5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-[#0B192C] font-bold text-sm shadow-lg shadow-[#0B192C]/20 flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap"
     >
       <WhatsAppIcon className="w-6 h-6 shrink-0" />
-      <span className="hidden sm:inline">WhatsApp</span>
+      <span className="hidden sm:inline">{t.whatsapp.buttonLabel}</span>
     </motion.a>
   );
 };
