@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   FileCheck2,
   Loader2,
   Lock,
+  Mail,
   Search,
   ShieldCheck,
 } from 'lucide-react';
@@ -22,6 +24,202 @@ import {
 } from '../data/loanData';
 import { ElanMark } from './Header';
 import { useLanguage } from '../i18n/LanguageContext';
+import type { LanguageCode } from '../i18n/types';
+
+type EmailDeliveryStatus = 'sent' | 'partial' | 'not_configured';
+
+interface EmailNoticeCopy {
+  sending: string;
+  sentTitle: string;
+  sentBody: (email: string) => string;
+  partialTitle: string;
+  partialBody: string;
+  notConfiguredTitle: string;
+  notConfiguredBody: string;
+  errorNetwork: string;
+  errorRateLimit: string;
+  errorGeneric: string;
+  phoneInvalid: string;
+}
+
+const EMAIL_NOTICE_COPY: Record<LanguageCode, EmailNoticeCopy> = {
+  fr: {
+    sending: 'Envoi de votre demande et des e-mails…',
+    sentTitle: 'E-mails de confirmation envoyés',
+    sentBody: (email) =>
+      `Un e-mail d’approbation vient d’être envoyé à ${email} et notre équipe a bien reçu votre dossier sur sa boîte mail.`,
+    partialTitle: 'Demande enregistrée (envoi partiel)',
+    partialBody:
+      'Votre dossier a été transmis, mais l’un des e-mails automatiques n’a pas pu être distribué. Vous pouvez aussi nous joindre sur WhatsApp.',
+    notConfiguredTitle: 'Service d’e-mail Hostinger à configurer',
+    notConfiguredBody:
+      'Votre référence de dossier est bien créée, mais les identifiants SMTP Hostinger (SMTP_USER, SMTP_PASS, ADMIN_EMAIL) ne sont pas encore renseignés sur le serveur.',
+    errorNetwork: 'Connexion impossible au serveur. Veuillez réessayer.',
+    errorRateLimit: 'Trop de demandes envoyées. Merci de patienter quelques minutes.',
+    errorGeneric: 'Impossible d’envoyer la demande pour le moment. Veuillez réessayer.',
+    phoneInvalid: 'Numéro de téléphone invalide (8 à 15 chiffres requis, ex. +33 6 12 34 56 78).',
+  },
+  de: {
+    sending: 'Antrag und E-Mails werden gesendet…',
+    sentTitle: 'Bestätigungs-E-Mails gesendet',
+    sentBody: (email) =>
+      `Eine Genehmigungs-E-Mail wurde an ${email} gesendet und unser Team wurde benachrichtigt.`,
+    partialTitle: 'Antrag gespeichert (teilweiser Versand)',
+    partialBody:
+      'Ihr Antrag wurde erfasst, aber eine der automatischen E-Mails konnte nicht zugestellt werden.',
+    notConfiguredTitle: 'Hostinger-SMTP noch nicht konfiguriert',
+    notConfiguredBody:
+      'Ihr Aktenzeichen wurde erstellt, aber die SMTP-Zugangsdaten sind auf dem Server noch nicht hinterlegt.',
+    errorNetwork: 'Verbindung zum Server fehlgeschlagen. Bitte erneut versuchen.',
+    errorRateLimit: 'Zu viele Anfragen. Bitte warten Sie einige Minuten.',
+    errorGeneric: 'Der Antrag konnte derzeit nicht gesendet werden.',
+    phoneInvalid: 'Ungültige Telefonnummer (8 bis 15 Ziffern erforderlich).',
+  },
+  it: {
+    sending: 'Invio richiesta ed e-mail in corso…',
+    sentTitle: 'E-mail di conferma inviate',
+    sentBody: (email) =>
+      `Un’e-mail di approvazione è stata inviata a ${email} e il nostro team ha ricevuto la pratica.`,
+    partialTitle: 'Richiesta registrata (invio parziale)',
+    partialBody:
+      'La richiesta è stata ricevuta, ma una delle e-mail automatiche non è stata recapitata.',
+    notConfiguredTitle: 'SMTP Hostinger da configurare',
+    notConfiguredBody:
+      'Il riferimento è stato creato, ma le credenziali SMTP del server non sono ancora impostate.',
+    errorNetwork: 'Impossibile connettersi al server. Riprova.',
+    errorRateLimit: 'Troppe richieste. Attendi qualche minuto.',
+    errorGeneric: 'Impossibile inviare la richiesta al momento.',
+    phoneInvalid: 'Numero di telefono non valido (8-15 cifre richieste).',
+  },
+  pt: {
+    sending: 'A enviar pedido e e-mails…',
+    sentTitle: 'E-mails de confirmação enviados',
+    sentBody: (email) =>
+      `Foi enviado um e-mail de aprovação para ${email} e a nossa equipa foi notificada.`,
+    partialTitle: 'Pedido registado (envio parcial)',
+    partialBody:
+      'O pedido foi recebido, mas um dos e-mails automáticos não pôde ser entregue.',
+    notConfiguredTitle: 'SMTP Hostinger por configurar',
+    notConfiguredBody:
+      'A referência foi criada, mas as credenciais SMTP ainda não estão configuradas no servidor.',
+    errorNetwork: 'Não foi possível ligar ao servidor. Tente novamente.',
+    errorRateLimit: 'Demasiados pedidos. Aguarde alguns minutos.',
+    errorGeneric: 'Não foi possível enviar o pedido neste momento.',
+    phoneInvalid: 'Número de telefone inválido (8 a 15 dígitos).',
+  },
+  es: {
+    sending: 'Enviando solicitud y correos…',
+    sentTitle: 'Correos de confirmación enviados',
+    sentBody: (email) =>
+      `Se ha enviado un correo de aprobación a ${email} y nuestro equipo ha recibido su solicitud.`,
+    partialTitle: 'Solicitud registrada (envío parcial)',
+    partialBody:
+      'Su solicitud fue recibida, pero uno de los correos automáticos no pudo entregarse.',
+    notConfiguredTitle: 'SMTP Hostinger por configurar',
+    notConfiguredBody:
+      'La referencia está creada, pero las credenciales SMTP aún no están configuradas en el servidor.',
+    errorNetwork: 'No se pudo conectar con el servidor. Inténtelo de nuevo.',
+    errorRateLimit: 'Demasiadas solicitudes. Espere unos minutos.',
+    errorGeneric: 'No se pudo enviar la solicitud en este momento.',
+    phoneInvalid: 'Número de teléfono inválido (de 8 a 15 dígitos).',
+  },
+  et: {
+    sending: 'Taotluse ja e-kirjade saatmine…',
+    sentTitle: 'Kinnituskirjad saadetud',
+    sentBody: (email) =>
+      `Heakskiitmiskiri saadeti aadressile ${email} ja meie meeskond sai teate.`,
+    partialTitle: 'Taotlus salvestatud (osaline saatmine)',
+    partialBody:
+      'Taotlus on vastu võetud, kuid ühte automaatset e-kirja ei õnnestunud saata.',
+    notConfiguredTitle: 'Hostinger SMTP vajab seadistamist',
+    notConfiguredBody:
+      'Viitenumber loodi, kuid SMTP-andmed pole veel serveris seadistatud.',
+    errorNetwork: 'Serveriga ei saadud ühendust. Proovige uuesti.',
+    errorRateLimit: 'Liiga palju päringuid. Palun oodake mõni minut.',
+    errorGeneric: 'Taotluse saatmine ebaõnnestus.',
+    phoneInvalid: 'Vigane telefoninumber (8–15 numbrit).',
+  },
+  lt: {
+    sending: 'Siunčiama paraiška ir el. laiškai…',
+    sentTitle: 'Patvirtinimo laiškai išsiųsti',
+    sentBody: (email) =>
+      `Patvirtinimo laiškas išsiųstas adresu ${email}, o mūsų komanda gavo pranešimą.`,
+    partialTitle: 'Paraiška įrašyta (dalinis išsiuntimas)',
+    partialBody:
+      'Paraiška gauta, tačiau vieno iš automatinių laiškų nepavyko pristatyti.',
+    notConfiguredTitle: 'Reikia sukonfigūruoti Hostinger SMTP',
+    notConfiguredBody:
+      'Numeris sukurtas, tačiau serveryje dar nenustatyti SMTP duomenys.',
+    errorNetwork: 'Nepavyko prisijungti prie serverio. Bandykite dar kartą.',
+    errorRateLimit: 'Per daug užklausų. Palaukite kelias minutes.',
+    errorGeneric: 'Šiuo metu paraiškos išsiųsti nepavyko.',
+    phoneInvalid: 'Neteisingas telefono numeris (8–15 skaitmenų).',
+  },
+  sk: {
+    sending: 'Odosielanie žiadosti a e-mailov…',
+    sentTitle: 'Potvrdzovacie e-maily odoslané',
+    sentBody: (email) =>
+      `E-mail o schválení bol odoslaný na ${email} a náš tím dostal vašu žiadosť.`,
+    partialTitle: 'Žiadosť uložená (čiastočné odoslanie)',
+    partialBody:
+      'Žiadosť bola prijatá, ale jeden z automatických e-mailov sa nepodarilo doručiť.',
+    notConfiguredTitle: 'SMTP Hostinger nie je nastavené',
+    notConfiguredBody:
+      'Referenčné číslo bolo vytvorené, no na serveri ešte chýbajú prihlasovacie údaje SMTP.',
+    errorNetwork: 'Nepodarilo sa pripojiť k serveru. Skúste to znova.',
+    errorRateLimit: 'Príliš veľa požiadaviek. Chvíľu počkajte.',
+    errorGeneric: 'Žiadosť sa momentálne nepodarilo odoslať.',
+    phoneInvalid: 'Neplatné telefónne číslo (8 až 15 číslic).',
+  },
+  sl: {
+    sending: 'Pošiljanje vloge in e-pošte…',
+    sentTitle: 'Potrditveni e-pošti poslani',
+    sentBody: (email) =>
+      `E-pošta o odobritvi je bila poslana na ${email} in naša ekipa je prejela vašo vlogo.`,
+    partialTitle: 'Vloga shranjena (delno pošiljanje)',
+    partialBody:
+      'Vloga je bila prejeta, vendar ene od samodejnih e-pošt ni bilo mogoče dostaviti.',
+    notConfiguredTitle: 'Hostinger SMTP še ni nastavljen',
+    notConfiguredBody:
+      'Referenčna številka je ustvarjena, vendar podatki SMTP še niso vneseni na strežniku.',
+    errorNetwork: 'Povezava s strežnikom ni uspela. Poskusite znova.',
+    errorRateLimit: 'Preveč zahtevkov. Počakajte nekaj minut.',
+    errorGeneric: 'Vloge trenutno ni bilo mogoče poslati.',
+    phoneInvalid: 'Neveljavna telefonska številka (8–15 števk).',
+  },
+  en: {
+    sending: 'Sending application and confirmation emails…',
+    sentTitle: 'Confirmation emails sent',
+    sentBody: (email) =>
+      `An approval email has been sent to ${email} and our team has received your file.`,
+    partialTitle: 'Application saved (partial email delivery)',
+    partialBody:
+      'Your file was received, but one of the automated emails could not be delivered.',
+    notConfiguredTitle: 'Hostinger SMTP not configured yet',
+    notConfiguredBody:
+      'Your reference has been created, but SMTP credentials (SMTP_USER, SMTP_PASS, ADMIN_EMAIL) are not set on the server yet.',
+    errorNetwork: 'Unable to reach the server. Please try again.',
+    errorRateLimit: 'Too many requests. Please wait a few minutes.',
+    errorGeneric: 'Unable to submit your application right now. Please try again.',
+    phoneInvalid: 'Invalid phone number (8 to 15 digits required).',
+  },
+  he: {
+    sending: 'שולח את הבקשה ואת הודעות הדוא"ל…',
+    sentTitle: 'הודעות האישור נשלחו',
+    sentBody: (email) =>
+      `מייל אישור נשלח אל ${email} והצוות שלנו קיבל את הבקשה.`,
+    partialTitle: 'הבקשה נשמרה (שליחה חלקית)',
+    partialBody:
+      'הבקשה התקבלה, אך אחד המיילים האוטומטיים לא נשלח.',
+    notConfiguredTitle: 'יש להגדיר את Hostinger SMTP',
+    notConfiguredBody:
+      'מספר האסמכתא נוצר, אך פרטי ה-SMTP עדיין אינם מוגדרים בשרת.',
+    errorNetwork: 'לא ניתן להתחבר לשרת. נסה שוב.',
+    errorRateLimit: 'יותר מדי בקשות. המתן מספר דקות.',
+    errorGeneric: 'לא ניתן לשלוח את הבקשה כרגע.',
+    phoneInvalid: 'מספר טלפון לא תקין (נדרשות 8 עד 15 ספרות).',
+  },
+};
 
 interface FullPageApplicationProps {
   initialAmount: number;
@@ -60,7 +258,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
   onCancel,
   onCompleteApplication,
 }) => {
-  const { t, meta, formatCurrency, formatNumber } = useLanguage();
+  const { t, lang, meta, formatCurrency, formatNumber } = useLanguage();
+  const mailCopy = EMAIL_NOTICE_COPY[lang] ?? EMAIL_NOTICE_COPY.fr;
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
   const fmtShort = (months: number) =>
@@ -108,6 +307,8 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
 
   const [contractAccepted, setContractAccepted] = useState(false);
   const [signatureError, setSignatureError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<EmailDeliveryStatus>('sent');
   const [createdRecord, setCreatedRecord] = useState<LoanApplicationRecord | null>(null);
 
   const tier = getTierForAmount(amount);
@@ -146,9 +347,9 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       errors.email = 'Adresse e-mail invalide';
     }
-    const cleanPhone = form.phone.replace(/\s+/g, '');
-    if (!/^0[1-9]\d{8}$/.test(cleanPhone)) {
-      errors.phone = 'Numéro français à 10 chiffres requis (ex. 06 12 34 56 78)';
+    const phoneDigits = form.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+      errors.phone = mailCopy.phoneInvalid;
     }
     if (!form.city.trim()) errors.city = 'Ville requise';
     const incomeNum = Number(form.monthlyIncome);
@@ -170,15 +371,85 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
     }, 600);
   };
 
-  const handleFinalize = () => {
+  const handleFinalize = async () => {
+    if (submitting) return;
     if (!contractAccepted) {
       setSignatureError(t.application.consentError);
       return;
     }
     setSignatureError('');
+    setSubmitting(true);
 
     const bank = FRENCH_BANKS.find((b) => b.id === selectedBankId);
-    const ref = `CPC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const resolvedBankName = bank ? bank.name : 'Compte vérifié';
+    const payload = {
+      lang,
+      amount,
+      durationMonths,
+      debitDay,
+      projectPurpose,
+      bankName: resolvedBankName,
+      applicant: {
+        applicantType: form.applicantType,
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        companyName: form.companyName.trim() || undefined,
+        siren: form.siren.trim() || undefined,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        city: form.city.trim(),
+        employmentStatus: form.employmentStatus,
+        monthlyIncome: Number(form.monthlyIncome),
+        monthlyCharges: Number(form.monthlyCharges) || 0,
+      },
+    };
+
+    let ref = `CPC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    let nextEmailStatus: EmailDeliveryStatus = 'sent';
+
+    try {
+      const response = await fetch('/api/loan-application', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        configured?: boolean;
+        reference?: string;
+        adminSent?: boolean;
+        clientSent?: boolean;
+        code?: string;
+        smtpErrorCode?: string;
+      };
+
+      if (data.reference) {
+        ref = data.reference;
+      }
+
+      if (response.status === 429) {
+        setSignatureError(mailCopy.errorRateLimit);
+        setSubmitting(false);
+        return;
+      }
+
+      if (response.status === 503 && data.configured === false) {
+        nextEmailStatus = 'not_configured';
+      } else if (!response.ok || (!data.adminSent && !data.clientSent)) {
+        const codeSuffix = data.smtpErrorCode ? ` (${data.smtpErrorCode})` : '';
+        setSignatureError(`${mailCopy.errorGeneric}${codeSuffix}`);
+        setSubmitting(false);
+        return;
+      } else if (data.adminSent && data.clientSent) {
+        nextEmailStatus = 'sent';
+      } else {
+        nextEmailStatus = 'partial';
+      }
+    } catch {
+      setSignatureError(mailCopy.errorNetwork);
+      setSubmitting(false);
+      return;
+    }
 
     const record: LoanApplicationRecord = {
       id: `${Date.now()}`,
@@ -193,28 +464,18 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
       tierLabel: tier.label,
       projectPurpose,
       status: amount > 75_000 ? 'en_etude' : 'active',
-      applicant: {
-        applicantType: form.applicantType,
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        companyName: form.companyName.trim() || undefined,
-        siren: form.siren.trim() || undefined,
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        city: form.city.trim(),
-        employmentStatus: form.employmentStatus,
-        monthlyIncome: Number(form.monthlyIncome),
-        monthlyCharges: Number(form.monthlyCharges) || 0,
-      },
-      bankName: bank ? bank.name : 'Compte vérifié',
+      applicant: payload.applicant,
+      bankName: resolvedBankName,
       schedule: simulation.schedule.map((item) => ({
         ...item,
         paid: false,
       })),
     };
 
+    setEmailStatus(nextEmailStatus);
     setCreatedRecord(record);
     onCompleteApplication(record);
+    setSubmitting(false);
     setStep(5);
   };
 
@@ -301,6 +562,36 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                   ? t.application.confirmBodyHigh
                   : `${t.application.confirmBodyLow} ${createdRecord.bankName} (${createdRecord.applicant.email}).`}
               </p>
+            </div>
+
+            <div
+              className={`rounded-xl border p-4 text-start text-sm flex items-start gap-3 ${
+                emailStatus === 'sent'
+                  ? 'border-[#00C881] bg-[#E8FAF3] text-[#0B192C]'
+                  : 'border-amber-300 bg-amber-50 text-amber-950'
+              }`}
+            >
+              {emailStatus === 'sent' ? (
+                <Mail className="w-5 h-5 text-[#009963] shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              )}
+              <div className="space-y-0.5">
+                <p className="font-bold">
+                  {emailStatus === 'sent'
+                    ? mailCopy.sentTitle
+                    : emailStatus === 'partial'
+                      ? mailCopy.partialTitle
+                      : mailCopy.notConfiguredTitle}
+                </p>
+                <p className="text-xs leading-relaxed opacity-90">
+                  {emailStatus === 'sent'
+                    ? mailCopy.sentBody(createdRecord.applicant.email)
+                    : emailStatus === 'partial'
+                      ? mailCopy.partialBody
+                      : mailCopy.notConfiguredBody}
+                </p>
+              </div>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 text-start text-sm space-y-2.5">
@@ -842,10 +1133,14 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={handleFinalize}
-                      className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] text-[#0B192C] font-bold text-sm rounded-xl transition-colors cursor-pointer"
+                      disabled={submitting}
+                      onClick={() => {
+                        void handleFinalize();
+                      }}
+                      className="w-full sm:w-auto min-h-[46px] px-6 py-3 bg-[#00C881] hover:bg-[#00B67A] disabled:opacity-70 text-[#0B192C] font-bold text-sm rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                     >
-                      {t.application.submitFinal}
+                      {submitting && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
+                      <span>{submitting ? mailCopy.sending : t.application.submitFinal}</span>
                     </button>
                   </div>
                 </div>
