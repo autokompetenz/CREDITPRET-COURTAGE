@@ -25,6 +25,9 @@ export default async function handler(req: MinimalReq, res: MinimalRes) {
   }
 
   let body: unknown = req.body;
+  if (typeof Buffer !== 'undefined' && Buffer.isBuffer(body)) {
+    body = body.toString('utf8');
+  }
   if (typeof body === 'string') {
     try {
       body = JSON.parse(body);

@@ -413,15 +413,20 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        configured?: boolean;
-        reference?: string;
-        adminSent?: boolean;
-        clientSent?: boolean;
-        code?: string;
-        smtpErrorCode?: string;
-      };
+      const contentType = response.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson
+        ? ((await response.json().catch(() => ({}))) as {
+            ok?: boolean;
+            configured?: boolean;
+            reference?: string;
+            adminSent?: boolean;
+            clientSent?: boolean;
+            code?: string;
+            smtpErrorCode?: string;
+            error?: string;
+          })
+        : {};
 
       if (data.reference) {
         ref = data.reference;
@@ -433,11 +438,24 @@ export const FullPageApplication: React.FC<FullPageApplicationProps> = ({
         return;
       }
 
+      if (!isJson) {
+        setSignatureError(`${mailCopy.errorGeneric} (API_NOT_DEPLOYED · HTTP ${response.status})`);
+        setSubmitting(false);
+        return;
+      }
+
+      if (response.status === 400) {
+        const detail = data.error ? ` — ${data.error}` : '';
+        setSignatureError(`${mailCopy.errorGeneric} (HTTP 400${detail})`);
+        setSubmitting(false);
+        return;
+      }
+
       if (response.status === 503 && data.configured === false) {
         nextEmailStatus = 'not_configured';
       } else if (!response.ok || (!data.adminSent && !data.clientSent)) {
-        const codeSuffix = data.smtpErrorCode ? ` (${data.smtpErrorCode})` : '';
-        setSignatureError(`${mailCopy.errorGeneric}${codeSuffix}`);
+        const codePart = data.smtpErrorCode || data.code || `HTTP ${response.status}`;
+        setSignatureError(`${mailCopy.errorGeneric} (${codePart})`);
         setSubmitting(false);
         return;
       } else if (data.adminSent && data.clientSent) {
