@@ -259,8 +259,16 @@ export async function sendLoanApplicationEmails(
   }
 
   const smtpUser = (process.env.SMTP_USER ?? '').trim();
+  const senderDomain = smtpUser.includes('@') ? smtpUser.split('@')[1] : 'creditpret-courtage.com';
   const adminRecipient = (process.env.ADMIN_EMAIL ?? '').trim() || smtpUser;
-  const fromName = stripHeaderNewlines(process.env.MAIL_FROM_NAME ?? 'CREDITPRET-COURTAGE');
+  const fromName = stripHeaderNewlines(process.env.MAIL_FROM_NAME ?? 'CreditPret Courtage');
+  const sendDate = new Date();
+  const adminMsgId = `<${crypto.randomUUID()}@${senderDomain}>`;
+  const clientMsgId = `<${crypto.randomUUID()}@${senderDomain}>`;
+  const transactionalHeaders = {
+    'Auto-Submitted': 'auto-generated',
+    'X-Auto-Response-Suppress': 'All',
+  };
 
   const transporter = createHostingerTransporter();
   const ctx = { reference, submittedAtIso, payload, simulation };
@@ -272,7 +280,9 @@ export async function sendLoanApplicationEmails(
       transporter.sendMail({
         from: { name: fromName, address: smtpUser },
         to: adminRecipient,
-        replyTo: payload.applicant.email,
+        messageId: adminMsgId,
+        date: sendDate,
+        headers: transactionalHeaders,
         subject: adminMail.subject,
         text: adminMail.text,
         html: adminMail.html,
@@ -280,7 +290,10 @@ export async function sendLoanApplicationEmails(
       transporter.sendMail({
         from: { name: fromName, address: smtpUser },
         to: payload.applicant.email,
-        replyTo: adminRecipient,
+        ...(adminRecipient !== smtpUser ? { replyTo: adminRecipient } : {}),
+        messageId: clientMsgId,
+        date: sendDate,
+        headers: transactionalHeaders,
         subject: clientMail.subject,
         text: clientMail.text,
         html: clientMail.html,

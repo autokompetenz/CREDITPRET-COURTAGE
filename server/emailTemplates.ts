@@ -567,8 +567,9 @@ export function buildAdminNotificationEmail(ctx: GeneratedEmailContext): {
   `;
 
   const subject = stripHeaderNewlines(
-    `[CREDITPRET-COURTAGE] Nouvelle demande ${reference} — ${amountFr} (${fullName})`
+    `Dossier ${reference} - Nouvelle demande de ${fullName}`
   );
+  const safeClientMailto = `mailto:${encodeURIComponent(payload.applicant.email)}?subject=${encodeURIComponent(`Votre dossier ${reference}`)}`;
 
   const html = `<!doctype html>
 <html lang="fr">
@@ -580,7 +581,7 @@ export function buildAdminNotificationEmail(ctx: GeneratedEmailContext): {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;">
           <tr>
             <td style="background:#0b192c;color:#ffffff;padding:22px 26px;">
-              <div style="font-size:12px;font-weight:700;color:#7fffd0;text-transform:uppercase;letter-spacing:0.6px;">Notification Administrateur</div>
+              <div style="font-size:12px;font-weight:700;color:#7fffd0;">Suivi de dossier</div>
               <h1 style="margin:6px 0 0;font-size:20px;font-weight:800;">Nouvelle demande : ${escapeHtml(amountFr)}</h1>
               <div style="margin-top:6px;font-size:13px;color:#cbd5e1;">Référence ${escapeHtml(reference)} · ${escapeHtml(dateFr)}</div>
             </td>
@@ -616,9 +617,18 @@ export function buildAdminNotificationEmail(ctx: GeneratedEmailContext): {
                 ${row('Charges mensuelles', chargesFr)}
               </table>
 
-              <div style="padding:12px 16px;border-radius:10px;background:#e8faf3;border:1px solid #9be8cb;font-size:12px;color:#0b192c;">
-                Un e-mail automatique confirmant l’approbation de la demande a également été envoyé au client (${escapeHtml(payload.applicant.email)}) dans la langue « ${escapeHtml(payload.lang.toUpperCase())} ».
+              <div style="margin:0 0 18px;">
+                <a href="${safeClientMailto}" style="display:inline-block;background:#00c881;color:#0b192c;text-decoration:none;font-size:13px;font-weight:700;padding:10px 18px;border-radius:8px;">Répondre au client (${escapeHtml(payload.applicant.email)})</a>
               </div>
+
+              <div style="padding:12px 16px;border-radius:10px;background:#e8faf3;border:1px solid #9be8cb;font-size:12px;color:#0b192c;">
+                Un message automatique confirmant l’approbation a été transmis au client (${escapeHtml(payload.applicant.email)}) dans la langue « ${escapeHtml(payload.lang.toUpperCase())} ».
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 26px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">
+              Notification interne du site creditpret-courtage.com · SASU RCS Arras 850 981 929 · Vitry-en-Artois, France
             </td>
           </tr>
         </table>
@@ -629,7 +639,7 @@ export function buildAdminNotificationEmail(ctx: GeneratedEmailContext): {
 </html>`;
 
   const text = [
-    `Nouvelle demande CREDITPRET-COURTAGE (${reference})`,
+    `Nouvelle demande enregistrée (${reference})`,
     `Date : ${dateFr}`,
     `Langue client : ${payload.lang.toUpperCase()}`,
     '',
@@ -656,7 +666,8 @@ export function buildAdminNotificationEmail(ctx: GeneratedEmailContext): {
     `Revenus / EBE mensuel : ${incomeFr}`,
     `Charges mensuelles : ${chargesFr}`,
     '',
-    `Un e-mail automatique d'approbation a été adressé à ${payload.applicant.email}.`,
+    `Un message automatique d'approbation a été adressé à ${payload.applicant.email}.`,
+    'Notification interne - creditpret-courtage.com',
   ]
     .filter((line): line is string => line !== null)
     .join('\n');
